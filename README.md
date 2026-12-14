@@ -96,7 +96,13 @@ python3 skills/drv-gen/scripts/gen_bsp.py pinmux.json -o bsp/
 ```bash
 python3 web/server.py
 # 浏览器打开 http://127.0.0.1:8787
+# ① 板级全景 ② 引脚复用配置 ③ Agent+skill（自主解析出拓扑）
 ```
+
+**Agent 模式模型配置**：web 的 agent 端点默认走 DeepSeek（`PI_PROVIDER`/`PI_MODEL`
+环境变量可换）；pi 宿主模型凭证配置见 `~/.pi/agent/models.json`
+（OpenAI 兼容端点：`baseUrl` + `apiKey` + `models[].id`）。实测通过：
+DeepSeek-flash 自主加载 sch2netlist skill → 解析 .eprj3 → 生成拓扑图 → 如实汇报。
 
 ## 开发记录
 

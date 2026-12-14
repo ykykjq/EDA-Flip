@@ -63,7 +63,10 @@ def _run_agent(project: str, page: str | None, system: str | None) -> dict:
     logs = []
     env = dict(os.environ, PI_UNSAFE_NO_SESSION='1')
     try:
-        r = subprocess.run([PI, '-p', '--no-session', prompt],
+        r = subprocess.run([PI, '-p', '--no-session',
+                            '--provider', os.environ.get('PI_PROVIDER', 'deepseek'),
+                            '--model', os.environ.get('PI_MODEL', 'deepseek-flash'),
+                            prompt],
                            cwd=str(workdir), capture_output=True, text=True,
                            timeout=900, env=env)
         logs.append(r.stdout[-3000:] if r.stdout else '')
