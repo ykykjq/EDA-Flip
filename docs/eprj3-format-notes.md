@@ -38,6 +38,24 @@ pcb/…  panel/…                       # PCB/面板同构
 3. 坐标系：eprj3 本地文件 Y 轴向上（`yAxisDirection:"up"`，笛卡尔），与 Canvas API 的屏幕系（Y 向下）互为相反数——跨层换算时注意；
 4. 解析流程：清单 → 页 .esch2 → 按 type 过滤 4 类记录 → 重组 (元件, 引脚, 网络) 三元组 → 器件手册匹配（外部输入）。
 
+## 本地打包格式 .epro2（用户"另存为"得到的实际格式，2026-12-14 验证）
+
+云端工程另存到本地 → 得到 `<名>.epro2`（**Zip 包**，非 folder 式 .eprj3）：
+
+```
+ProPrj_<名>_<日期>.epro2  (zip)
+├── <名>.epru          # 全工程 DOCHEAD 记录流（17.7 万行，内含全部文档）
+├── project2.json      # 工程元数据
+└── IMAGE/…           # 文档图片
+```
+
+- `.epru` 记录流按 DOCHEAD 分文档：29×`SCH_PAGE` + FOOTPRINT×549 + SYMBOL×299 +
+  DEVICE×295 + PCB×1 等，**原理图数据完整在内**；
+- 网表直接躺在文件里：`PAD_NET` 2360 条，id 为键式数组 `["PAD_NET",<元件id>,<焊盘号>,<局部id>]`，
+  载荷 `padNet`（如 `"GND"`）——**无需几何重建、无需 Canvas API**，离线可解析；
+- 对比：folder 式 `.eprj3`（清单 JSON + `sch/<页>.esch2`）与打包式 `.epro2`（zip + `.epru`）
+  是同一份数据的两种落盘形态。core/parser 两条本地路径都支持，优先 .epro2（用户导出最顺手）。
+
 ## 云端工程读取路径（泰山派验证结论，2026-12-14）
 
 云端工程（无本地 .eprj3）实测：

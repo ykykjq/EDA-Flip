@@ -1,0 +1,1692 @@
+{
+ "project": "立创·泰山派RK3566开发板_copy",
+ "pages": [
+  {
+   "page": "AUDIO",
+   "components": 14,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "DEBUG",
+   "components": 8,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "EMMC",
+   "components": 36,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "R5",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "$4N30969": [
+     {
+      "comp": "R5",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "EXP",
+   "components": 15,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C147",
+      "pad": "1"
+     },
+     {
+      "comp": "C155",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "$26N56281": [
+     {
+      "comp": "C147",
+      "pad": "2"
+     }
+    ],
+    "VCC5V0_SYS": [
+     {
+      "comp": "C155",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "GPIO",
+   "components": 44,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C210",
+      "pad": "2"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "VCC0V6_DDR": [
+     {
+      "comp": "C210",
+      "pad": "1"
+     }
+    ]
+   }
+  },
+  {
+   "page": "LCM_EDP",
+   "components": 12,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "LCM_MIPI_DSI AND TP",
+   "components": 41,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "$26N70681": [
+     {
+      "comp": "L10",
+      "pad": "1"
+     }
+    ],
+    "SPK_OUTP": [
+     {
+      "comp": "L10",
+      "pad": "2"
+     }
+    ],
+    "MIC1P": [
+     {
+      "comp": "C150",
+      "pad": "2"
+     }
+    ],
+    "$26N72891": [
+     {
+      "comp": "C150",
+      "pad": "1"
+     }
+    ]
+   }
+  },
+  {
+   "page": "LPDDR4",
+   "components": 70,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "MIPI_CSI",
+   "components": 47,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "MicroSD_Card",
+   "components": 31,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C142",
+      "pad": "2"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "HP_SNS": [
+     {
+      "comp": "C142",
+      "pad": "1"
+     }
+    ],
+    "VCCIO_FLASH": [
+     {
+      "comp": "R85",
+      "pad": "2"
+     }
+    ],
+    "EMMC_CMD": [
+     {
+      "comp": "R85",
+      "pad": "1"
+     }
+    ]
+   }
+  },
+  {
+   "page": "POWER(RK809-5)_1_PMIC",
+   "components": 150,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C180",
+      "pad": "1"
+     },
+     {
+      "comp": "D13",
+      "pad": "2"
+     },
+     {
+      "comp": "R106",
+      "pad": "1"
+     },
+     {
+      "comp": "K3",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "VCC1V8_DDR": [
+     {
+      "comp": "C180",
+      "pad": "2"
+     }
+    ],
+    "EMMC_D0/FLASH_D0": [
+     {
+      "comp": "R84",
+      "pad": "2"
+     }
+    ],
+    "VCCIO_FLASH": [
+     {
+      "comp": "R84",
+      "pad": "1"
+     }
+    ],
+    "VCC5V0_USB_OTG": [
+     {
+      "comp": "R68",
+      "pad": "2"
+     }
+    ],
+    "USB_OTG0_VBUSDET": [
+     {
+      "comp": "R68",
+      "pad": "1"
+     }
+    ],
+    "SDMMC0_CLK": [
+     {
+      "comp": "R14",
+      "pad": "2"
+     }
+    ],
+    "$5N1424": [
+     {
+      "comp": "R14",
+      "pad": "1"
+     }
+    ],
+    "VCC5V0_SYS": [
+     {
+      "comp": "R48",
+      "pad": "2"
+     }
+    ],
+    "$26N6492": [
+     {
+      "comp": "R48",
+      "pad": "1"
+     }
+    ],
+    "HDMI_TX_HPD_PORT": [
+     {
+      "comp": "D13",
+      "pad": "1"
+     }
+    ],
+    "UART1_CTSN_M0": [
+     {
+      "comp": "R106",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "POWER(RK809-5)_2_EXTENSION",
+   "components": 29,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C233",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "$17N2113": [
+     {
+      "comp": "C233",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "POWER",
+   "components": 58,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "D21",
+      "pad": "1"
+     },
+     {
+      "comp": "D23",
+      "pad": "1"
+     },
+     {
+      "comp": "C21",
+      "pad": "1"
+     },
+     {
+      "comp": "C55",
+      "pad": "1"
+     },
+     {
+      "comp": "C238",
+      "pad": "1"
+     },
+     {
+      "comp": "C86",
+      "pad": "1"
+     },
+     {
+      "comp": "C142",
+      "pad": "2"
+     },
+     {
+      "comp": "C222",
+      "pad": "2"
+     },
+     {
+      "comp": "C154",
+      "pad": "2"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "$19N6497": [
+     {
+      "comp": "D21",
+      "pad": "2"
+     }
+    ],
+    "$14N19477": [
+     {
+      "comp": "D23",
+      "pad": "2"
+     }
+    ],
+    "VDD_NPU": [
+     {
+      "comp": "C21",
+      "pad": "2"
+     }
+    ],
+    "VDDA_0V9": [
+     {
+      "comp": "C55",
+      "pad": "2"
+     }
+    ],
+    "VCC_1V8": [
+     {
+      "comp": "R20",
+      "pad": "2"
+     }
+    ],
+    "VCCIO6": [
+     {
+      "comp": "R20",
+      "pad": "1"
+     }
+    ],
+    "$21N25654": [
+     {
+      "comp": "C238",
+      "pad": "2"
+     }
+    ],
+    "VDDA0V9_IMAGE": [
+     {
+      "comp": "C86",
+      "pad": "2"
+     }
+    ],
+    "HP_SNS": [
+     {
+      "comp": "C142",
+      "pad": "1"
+     }
+    ],
+    "VCC0V6_DDR": [
+     {
+      "comp": "R83",
+      "pad": "2"
+     },
+     {
+      "comp": "C222",
+      "pad": "1"
+     }
+    ],
+    "$18N14468": [
+     {
+      "comp": "R83",
+      "pad": "1"
+     }
+    ],
+    "PWRON_KEY": [
+     {
+      "comp": "C154",
+      "pad": "1"
+     }
+    ],
+    "$23N14149": [
+     {
+      "comp": "C261",
+      "pad": "2"
+     }
+    ],
+    "$23N14128": [
+     {
+      "comp": "C261",
+      "pad": "1"
+     }
+    ]
+   }
+  },
+  {
+   "page": "POWER_FLASH_POWER_MANAGE",
+   "components": 33,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "RK3566_AUDIO INTERFACE",
+   "components": 5,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C48",
+      "pad": "1"
+     },
+     {
+      "comp": "C276",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "VDDA0V9_PMU": [
+     {
+      "comp": "C48",
+      "pad": "2"
+     }
+    ],
+    "VCC5V0_SYS": [
+     {
+      "comp": "C276",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "RK3566_DDR_PHY",
+   "components": 19,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "RK3566_FLASHSD CONTROLLER",
+   "components": 15,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "RK3566_OSCPLLPMUO12",
+   "components": 53,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "RK3566_POWER&GND",
+   "components": 41,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "RK3566_SARADCGPIO",
+   "components": 21,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C9",
+      "pad": "1"
+     },
+     {
+      "comp": "U6",
+      "pad": "A6"
+     },
+     {
+      "comp": "U6",
+      "pad": "C4"
+     },
+     {
+      "comp": "U6",
+      "pad": "E7"
+     },
+     {
+      "comp": "U6",
+      "pad": "G5"
+     },
+     {
+      "comp": "U6",
+      "pad": "H10"
+     },
+     {
+      "comp": "U6",
+      "pad": "J5"
+     },
+     {
+      "comp": "U6",
+      "pad": "K8"
+     },
+     {
+      "comp": "U6",
+      "pad": "N2"
+     },
+     {
+      "comp": "U6",
+      "pad": "N5"
+     },
+     {
+      "comp": "U6",
+      "pad": "P4"
+     },
+     {
+      "comp": "U6",
+      "pad": "P6"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "VDD_LOGIC": [
+     {
+      "comp": "C9",
+      "pad": "2"
+     }
+    ],
+    "": [
+     {
+      "comp": "U6",
+      "pad": "A1"
+     },
+     {
+      "comp": "U6",
+      "pad": "A8"
+     },
+     {
+      "comp": "U6",
+      "pad": "A9"
+     },
+     {
+      "comp": "U6",
+      "pad": "A10"
+     },
+     {
+      "comp": "U6",
+      "pad": "A11"
+     },
+     {
+      "comp": "U6",
+      "pad": "A12"
+     },
+     {
+      "comp": "U6",
+      "pad": "A13"
+     },
+     {
+      "comp": "U6",
+      "pad": "A14"
+     },
+     {
+      "comp": "U6",
+      "pad": "B1"
+     },
+     {
+      "comp": "U6",
+      "pad": "B7"
+     },
+     {
+      "comp": "U6",
+      "pad": "B8"
+     },
+     {
+      "comp": "U6",
+      "pad": "B9"
+     },
+     {
+      "comp": "U6",
+      "pad": "B10"
+     },
+     {
+      "comp": "U6",
+      "pad": "B11"
+     },
+     {
+      "comp": "U6",
+      "pad": "B12"
+     },
+     {
+      "comp": "U6",
+      "pad": "B13"
+     },
+     {
+      "comp": "U6",
+      "pad": "B14"
+     },
+     {
+      "comp": "U6",
+      "pad": "C3"
+     },
+     {
+      "comp": "U6",
+      "pad": "C7"
+     },
+     {
+      "comp": "U6",
+      "pad": "C8"
+     },
+     {
+      "comp": "U6",
+      "pad": "C9"
+     },
+     {
+      "comp": "U6",
+      "pad": "C10"
+     },
+     {
+      "comp": "U6",
+      "pad": "C11"
+     },
+     {
+      "comp": "U6",
+      "pad": "C12"
+     },
+     {
+      "comp": "U6",
+      "pad": "C13"
+     },
+     {
+      "comp": "U6",
+      "pad": "C14"
+     },
+     {
+      "comp": "U6",
+      "pad": "D1"
+     },
+     {
+      "comp": "U6",
+      "pad": "D2"
+     },
+     {
+      "comp": "U6",
+      "pad": "D3"
+     },
+     {
+      "comp": "U6",
+      "pad": "D4"
+     },
+     {
+      "comp": "U6",
+      "pad": "D12"
+     },
+     {
+      "comp": "U6",
+      "pad": "D13"
+     },
+     {
+      "comp": "U6",
+      "pad": "D14"
+     },
+     {
+      "comp": "U6",
+      "pad": "E1"
+     },
+     {
+      "comp": "U6",
+      "pad": "E2"
+     },
+     {
+      "comp": "U6",
+      "pad": "E3"
+     },
+     {
+      "comp": "U6",
+      "pad": "E5"
+     },
+     {
+      "comp": "U6",
+      "pad": "E8"
+     },
+     {
+      "comp": "U6",
+      "pad": "E9"
+     },
+     {
+      "comp": "U6",
+      "pad": "E10"
+     },
+     {
+      "comp": "U6",
+      "pad": "E12"
+     },
+     {
+      "comp": "U6",
+      "pad": "E13"
+     },
+     {
+      "comp": "U6",
+      "pad": "E14"
+     },
+     {
+      "comp": "U6",
+      "pad": "F1"
+     },
+     {
+      "comp": "U6",
+      "pad": "F2"
+     },
+     {
+      "comp": "U6",
+      "pad": "F3"
+     },
+     {
+      "comp": "U6",
+      "pad": "F10"
+     },
+     {
+      "comp": "U6",
+      "pad": "F12"
+     },
+     {
+      "comp": "U6",
+      "pad": "F13"
+     },
+     {
+      "comp": "U6",
+      "pad": "F14"
+     },
+     {
+      "comp": "U6",
+      "pad": "G1"
+     },
+     {
+      "comp": "U6",
+      "pad": "G2"
+     },
+     {
+      "comp": "U6",
+      "pad": "G3"
+     },
+     {
+      "comp": "U6",
+      "pad": "G10"
+     },
+     {
+      "comp": "U6",
+      "pad": "G12"
+     },
+     {
+      "comp": "U6",
+      "pad": "G13"
+     },
+     {
+      "comp": "U6",
+      "pad": "G14"
+     },
+     {
+      "comp": "U6",
+      "pad": "H1"
+     },
+     {
+      "comp": "U6",
+      "pad": "H2"
+     },
+     {
+      "comp": "U6",
+      "pad": "H3"
+     },
+     {
+      "comp": "U6",
+      "pad": "H12"
+     },
+     {
+      "comp": "U6",
+      "pad": "H13"
+     },
+     {
+      "comp": "U6",
+      "pad": "H14"
+     },
+     {
+      "comp": "U6",
+      "pad": "J1"
+     },
+     {
+      "comp": "U6",
+      "pad": "J2"
+     },
+     {
+      "comp": "U6",
+      "pad": "J3"
+     },
+     {
+      "comp": "U6",
+      "pad": "J12"
+     },
+     {
+      "comp": "U6",
+      "pad": "J13"
+     },
+     {
+      "comp": "U6",
+      "pad": "J14"
+     },
+     {
+      "comp": "U6",
+      "pad": "K1"
+     },
+     {
+      "comp": "U6",
+      "pad": "K2"
+     },
+     {
+      "comp": "U6",
+      "pad": "K3"
+     },
+     {
+      "comp": "U6",
+      "pad": "K6"
+     },
+     {
+      "comp": "U6",
+      "pad": "K7"
+     },
+     {
+      "comp": "U6",
+      "pad": "K10"
+     },
+     {
+      "comp": "U6",
+      "pad": "K12"
+     },
+     {
+      "comp": "U6",
+      "pad": "K13"
+     },
+     {
+      "comp": "U6",
+      "pad": "K14"
+     },
+     {
+      "comp": "U6",
+      "pad": "L1"
+     },
+     {
+      "comp": "U6",
+      "pad": "L2"
+     },
+     {
+      "comp": "U6",
+      "pad": "L3"
+     },
+     {
+      "comp": "U6",
+      "pad": "L12"
+     },
+     {
+      "comp": "U6",
+      "pad": "L13"
+     },
+     {
+      "comp": "U6",
+      "pad": "L14"
+     },
+     {
+      "comp": "U6",
+      "pad": "M1"
+     },
+     {
+      "comp": "U6",
+      "pad": "M2"
+     },
+     {
+      "comp": "U6",
+      "pad": "M3"
+     },
+     {
+      "comp": "U6",
+      "pad": "M7"
+     },
+     {
+      "comp": "U6",
+      "pad": "M8"
+     },
+     {
+      "comp": "U6",
+      "pad": "M9"
+     },
+     {
+      "comp": "U6",
+      "pad": "M10"
+     },
+     {
+      "comp": "U6",
+      "pad": "M11"
+     },
+     {
+      "comp": "U6",
+      "pad": "M12"
+     },
+     {
+      "comp": "U6",
+      "pad": "M13"
+     },
+     {
+      "comp": "U6",
+      "pad": "M14"
+     },
+     {
+      "comp": "U6",
+      "pad": "N3"
+     },
+     {
+      "comp": "U6",
+      "pad": "N6"
+     },
+     {
+      "comp": "U6",
+      "pad": "N7"
+     },
+     {
+      "comp": "U6",
+      "pad": "N8"
+     },
+     {
+      "comp": "U6",
+      "pad": "N9"
+     },
+     {
+      "comp": "U6",
+      "pad": "N10"
+     },
+     {
+      "comp": "U6",
+      "pad": "N11"
+     },
+     {
+      "comp": "U6",
+      "pad": "N12"
+     },
+     {
+      "comp": "U6",
+      "pad": "N13"
+     },
+     {
+      "comp": "U6",
+      "pad": "N14"
+     },
+     {
+      "comp": "U6",
+      "pad": "P1"
+     },
+     {
+      "comp": "U6",
+      "pad": "P2"
+     },
+     {
+      "comp": "U6",
+      "pad": "P7"
+     },
+     {
+      "comp": "U6",
+      "pad": "P8"
+     },
+     {
+      "comp": "U6",
+      "pad": "P9"
+     },
+     {
+      "comp": "U6",
+      "pad": "P10"
+     },
+     {
+      "comp": "U6",
+      "pad": "P11"
+     },
+     {
+      "comp": "U6",
+      "pad": "P12"
+     },
+     {
+      "comp": "U6",
+      "pad": "P13"
+     },
+     {
+      "comp": "U6",
+      "pad": "P14"
+     }
+    ],
+    "EMMC_D0/FLASH_D0": [
+     {
+      "comp": "U6",
+      "pad": "A3"
+     }
+    ],
+    "EMMC_D1/FLASH_D1": [
+     {
+      "comp": "U6",
+      "pad": "A4"
+     }
+    ],
+    "EMMC_D2/FLASH_D2": [
+     {
+      "comp": "U6",
+      "pad": "A5"
+     }
+    ],
+    "EMMC_D3/FLASH_D3": [
+     {
+      "comp": "U6",
+      "pad": "B2"
+     }
+    ],
+    "EMMC_D4/FLASH_D4": [
+     {
+      "comp": "U6",
+      "pad": "B3"
+     }
+    ],
+    "EMMC_D5/FLASH_D5": [
+     {
+      "comp": "U6",
+      "pad": "B4"
+     }
+    ],
+    "EMMC_D6/FLASH_D6": [
+     {
+      "comp": "U6",
+      "pad": "B5"
+     }
+    ],
+    "EMMC_D7/FLASH_D7": [
+     {
+      "comp": "U6",
+      "pad": "B6"
+     }
+    ],
+    "$17N2113": [
+     {
+      "comp": "U6",
+      "pad": "C2"
+     }
+    ],
+    "VCCIO_FLASH": [
+     {
+      "comp": "U6",
+      "pad": "C6"
+     },
+     {
+      "comp": "U6",
+      "pad": "M4"
+     },
+     {
+      "comp": "U6",
+      "pad": "N4"
+     },
+     {
+      "comp": "U6",
+      "pad": "P3"
+     },
+     {
+      "comp": "U6",
+      "pad": "P5"
+     }
+    ],
+    "VCC_3V3": [
+     {
+      "comp": "U6",
+      "pad": "E6"
+     },
+     {
+      "comp": "U6",
+      "pad": "F5"
+     },
+     {
+      "comp": "U6",
+      "pad": "J10"
+     },
+     {
+      "comp": "U6",
+      "pad": "K9"
+     }
+    ],
+    "EMMC_DATA_STROBE": [
+     {
+      "comp": "U6",
+      "pad": "H5"
+     }
+    ],
+    "EMMC_RSTN": [
+     {
+      "comp": "U6",
+      "pad": "K5"
+     }
+    ],
+    "EMMC_CMD": [
+     {
+      "comp": "U6",
+      "pad": "M5"
+     }
+    ],
+    "EMMC_CLKOUT/FLASH_DQS": [
+     {
+      "comp": "U6",
+      "pad": "M6"
+     }
+    ]
+   }
+  },
+  {
+   "page": "RK3566_USBPCLE PHY",
+   "components": 27,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C236",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "VCC2V8": [
+     {
+      "comp": "C236",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "RK3566_VI INTERFACE",
+   "components": 19,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C94",
+      "pad": "1"
+     },
+     {
+      "comp": "C155",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "VCC5V0_SYS": [
+     {
+      "comp": "C94",
+      "pad": "2"
+     },
+     {
+      "comp": "C155",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "RK3566_VO INTERFACE_1",
+   "components": 46,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "RK3566_VO INTERFACE_2",
+   "components": 6,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C44",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "VCC3V3_PMU": [
+     {
+      "comp": "C44",
+      "pad": "2"
+     }
+    ],
+    "VCC5V0_SYS": [
+     {
+      "comp": "R48",
+      "pad": "2"
+     }
+    ],
+    "$26N6492": [
+     {
+      "comp": "R48",
+      "pad": "1"
+     }
+    ]
+   }
+  },
+  {
+   "page": "SDIO WIFIBT",
+   "components": 36,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "D5",
+      "pad": "1"
+     },
+     {
+      "comp": "C137",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "TX": [
+     {
+      "comp": "D5",
+      "pad": "2"
+     }
+    ],
+    "VDD_GPU": [
+     {
+      "comp": "C126",
+      "pad": "2"
+     },
+     {
+      "comp": "C126",
+      "pad": "1"
+     }
+    ],
+    "$26N5279": [
+     {
+      "comp": "C137",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "USB OTG AND HOST",
+   "components": 63,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C9",
+      "pad": "1"
+     },
+     {
+      "comp": "C57",
+      "pad": "1"
+     },
+     {
+      "comp": "FPC3",
+      "pad": "7"
+     },
+     {
+      "comp": "FPC3",
+      "pad": "8"
+     },
+     {
+      "comp": "FPC3",
+      "pad": "3"
+     },
+     {
+      "comp": "C276",
+      "pad": "1"
+     },
+     {
+      "comp": "R67",
+      "pad": "1"
+     },
+     {
+      "comp": "C168",
+      "pad": "2"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     },
+     {
+      "comp": "FPC3",
+      "pad": "1"
+     }
+    ],
+    "VDD_LOGIC": [
+     {
+      "comp": "C9",
+      "pad": "2"
+     }
+    ],
+    "VCC_3V3": [
+     {
+      "comp": "C57",
+      "pad": "2"
+     },
+     {
+      "comp": "FPC3",
+      "pad": "2"
+     }
+    ],
+    "I2C1_SCL_TP": [
+     {
+      "comp": "FPC3",
+      "pad": "6"
+     }
+    ],
+    "I2C1_SDA_TP": [
+     {
+      "comp": "FPC3",
+      "pad": "5"
+     }
+    ],
+    "TP_INT_A": [
+     {
+      "comp": "FPC3",
+      "pad": "4"
+     }
+    ],
+    "VCC5V0_SYS": [
+     {
+      "comp": "C276",
+      "pad": "2"
+     }
+    ],
+    "$13N892": [
+     {
+      "comp": "R67",
+      "pad": "2"
+     }
+    ],
+    "$13N32088": [
+     {
+      "comp": "Q1",
+      "pad": "1"
+     }
+    ],
+    "$13N31863": [
+     {
+      "comp": "Q1",
+      "pad": "2"
+     }
+    ],
+    "VCC5V0_USB_OTG": [
+     {
+      "comp": "Q1",
+      "pad": "3"
+     }
+    ],
+    "VCC0V6_DDR": [
+     {
+      "comp": "C168",
+      "pad": "1"
+     }
+    ],
+    "$26N4974": [
+     {
+      "comp": "L7",
+      "pad": "1"
+     }
+    ],
+    "VCC_1V8": [
+     {
+      "comp": "L7",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "micro HDMI",
+   "components": 44,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     },
+     {
+      "comp": "C172",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ],
+    "VCC5V0_USB_HOST": [
+     {
+      "comp": "C172",
+      "pad": "2"
+     }
+    ],
+    "HDMI_TXCLKP_PORT": [
+     {
+      "comp": "R27",
+      "pad": "2"
+     }
+    ],
+    "$9N6953": [
+     {
+      "comp": "R27",
+      "pad": "1"
+     }
+    ]
+   }
+  },
+  {
+   "page": "立创·泰山派愿景",
+   "components": 1,
+   "nets": {
+    "GND": [
+     {
+      "comp": "U14",
+      "pad": "1"
+     }
+    ],
+    "TP_RST": [
+     {
+      "comp": "U14",
+      "pad": "2"
+     }
+    ]
+   }
+  },
+  {
+   "page": "立创·泰山派简介",
+   "components": 0,
+   "nets": {}
+  }
+ ],
+ "total_components": 984,
+ "total_nets": 136
+}

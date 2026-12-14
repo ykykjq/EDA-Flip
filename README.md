@@ -51,11 +51,28 @@
 
 ## 安装与运行
 
-（待 P0 完成后填写：依赖安装、解析器运行命令、各案例预期结果）
+解析器（纯 Python 3，无第三方依赖）：
+
+```bash
+# 解析指定页（页名 = 文件名，如 POWER）
+python3 core/parser/parse_eprj3.py <path-to-*.eprj3-folder> --page POWER -o netlist.json
+
+# 解析全部页
+python3 core/parser/parse_eprj3.py <path-to-*.eprj3-folder> -o netlist.json
+```
+
+输入为嘉立创 EDA 专业版导出/另存的 `.eprj3` folder 工程（离线解析，无需打开 EDA）：
+清单 JSON + `sch/<图>/<页>.esch2`（元件/引脚/导线）+ `pcb/PCB.epcb2`（PAD_NET 焊盘↔网络）。
 
 ## 测试案例
 
-（待 P1~P4 完成后填写：每案例的安装步骤、运行命令、预期结果）
+**案例 1（前半）· 原理图解析**：
+
+```bash
+python3 tests/test_parser_power.py <path-to-*.eprj3-folder>
+```
+
+预期输出：`OK: POWER 页 58 元件, 16 网络, GND 10 引脚`（样例工程：立创·泰山派RK3566，29 页全工程 984 元件 / 136 网络）。
 
 ## 开发记录
 
