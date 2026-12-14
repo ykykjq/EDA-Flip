@@ -1,0 +1,200 @@
+// 由 EDA-Flip drv-gen 自动生成（立创·泰山派RK3566开发板_copy）
+// 结构确定；引脚号 TODO 项需对照 RK3566 参考手册填充
+&pinctrl {
+    I2C0_pins: I2C0-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2c-pins
+        rockchip,i2c0-mux
+    };
+};
+
+&I2C0 {
+    pinctrl-0 = <&I2C0_pins>;
+    #address-cells = <1>;
+    #size-cells = <0>;
+    status = "okay";
+    TCS4525_WT@{ADDR} {
+        compatible = "vendor,TCS4525_WT-regmap";
+        reg = <0x{ADDR}>;
+        interrupt-parent = <&gpio0>;
+        interrupts = <{IRQ}, FALLING;
+    };
+};
+
+&pinctrl {
+    I2C1_pins: I2C1-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2c-pins
+        rockchip,i2c0-mux
+    };
+};
+
+&I2C1 {
+    pinctrl-0 = <&I2C1_pins>;
+    #address-cells = <1>;
+    #size-cells = <0>;
+    status = "okay";
+    AFC01-S06FCC-00@{ADDR} {
+        compatible = "vendor,AFC01-regmap";
+        reg = <0x{ADDR}>;
+        interrupt-parent = <&gpio0>;
+        interrupts = <{IRQ}, FALLING;
+    };
+};
+
+&pinctrl {
+    I2C2_pins: I2C2-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2c-pins
+        rockchip,i2c0-mux
+    };
+};
+
+&I2C2 {
+    pinctrl-0 = <&I2C2_pins>;
+    #address-cells = <1>;
+    #size-cells = <0>;
+    status = "okay";
+    0402WGF2201TCE@{ADDR} {
+        compatible = "vendor,0402WGF2201TCE-regmap";
+        reg = <0x{ADDR}>;
+        interrupt-parent = <&gpio0>;
+        interrupts = <{IRQ}, FALLING;
+    };
+};
+
+&pinctrl {
+    I2C3_pins: I2C3-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2c-pins
+        rockchip,i2c0-mux
+    };
+};
+
+&I2C3 {
+    pinctrl-0 = <&I2C3_pins>;
+    #address-cells = <1>;
+    #size-cells = <0>;
+    status = "okay";
+    PZ254-2-20-S@{ADDR} {
+        compatible = "vendor,PZ254-regmap";
+        reg = <0x{ADDR}>;
+        interrupt-parent = <&gpio0>;
+        interrupts = <{IRQ}, FALLING;
+    };
+};
+
+&pinctrl {
+    i2s21_pins: i2s21-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2s21-pins
+    };
+};
+
+&i2s21 {
+    pinctrl-0 = <&i2s21_pins>;
+    status = "okay";
+    /* 外设 RK809-5 经 I²S21 连接，驱动按 audio codec 框架 */
+};
+
+&pinctrl {
+    i2s22_pins: i2s22-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2s22-pins
+    };
+};
+
+&i2s22 {
+    pinctrl-0 = <&i2s22_pins>;
+    status = "okay";
+    /* 外设 AP6212 经 I²S22 连接，驱动按 audio codec 框架 */
+};
+
+// 接口 MIPI_CSI MIPI_CSI：暂无模板（['FPC-05F-30PH20']）
+
+// 接口 PDM PDM0：暂无模板（['RK809-5']）
+
+// 接口 RGMII RGMII：暂无模板（['AFE03-S39FMA-1H']）
+
+&pinctrl {
+    sdmmc0_pins: sd0-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,sdmmc0-pins
+    };
+};
+
+&sd0 {
+    pinctrl-0 = <&sd0_pins>;
+    bus-width = <4>;
+    cap-sd-highspeed;
+    sd-uhs-sdr104;
+    status = "okay";
+};
+
+&pinctrl {
+    sdmmc1_pins: sd1-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,sdmmc1-pins
+    };
+};
+
+&sd1 {
+    pinctrl-0 = <&sd1_pins>;
+    bus-width = <4>;
+    cap-sd-highspeed;
+    sd-uhs-sdr104;
+    status = "okay";
+};
+
+// 接口 SPI SPI3：暂无模板（['PZ254-2-20-S']）
+
+&pinctrl {
+    uart0_pins: uart0-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,uart0-pins
+    };
+};
+
+&uart0 {
+    pinctrl-0 = <&uart0_pins>;
+        status = "okay";
+};
+
+&pinctrl {
+    uart1_pins: uart1-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,uart1-pins
+    };
+};
+
+&uart1 {
+    pinctrl-0 = <&uart1_pins>;
+        status = "okay";
+};
+
+&pinctrl {
+    uart3_pins: uart3-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,uart3-pins
+    };
+};
+
+&uart3 {
+    pinctrl-0 = <&uart3_pins>;
+        status = "okay";
+};
+
+&pinctrl {
+    emmc_pins: emmc-pins {
+        /* TODO: 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,emmc-pins
+    };
+};
+
+&emmc {
+    pinctrl-0 = <&emmc_pins>;
+    bus-width = <8>;
+    mmc-hs200-1_8v;
+    non-removable;
+    status = "okay";
+};
