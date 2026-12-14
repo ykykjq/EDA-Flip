@@ -74,6 +74,30 @@ python3 tests/test_parser_power.py <path-to-*.eprj3-folder>
 
 预期输出：`OK: POWER 页 58 元件, 16 网络, GND 10 引脚`（样例工程：立创·泰山派RK3566，29 页全工程 984 元件 / 136 网络）。
 
+**案例 1（后半）· 板级全景 + 引脚复用**：
+
+```bash
+python3 core/parser/render_panorama.py <path-to-*.eprj3-folder> -o panorama.html
+python3 skills/pinmux-gen/scripts/gen_pinmux.py <path-to-*.eprj3-folder> -o pinmux.json
+```
+
+预期：全景图 RK3566 居中 + 外围真型号（RK809-5/AP6212/SDINBDG4-8G…）；pinmux 16 个接口实例（I²C0→TCS4525、eMMC→SDINBDG4-8G、SDMMC1→AP6212…）。
+
+**案例 2 · 驱动骨架（drv-gen）**：
+
+```bash
+python3 skills/drv-gen/scripts/gen_bsp.py pinmux.json -o bsp/
+```
+
+预期：`bsp/dts_snippets.dtsi`（pinctrl 节点结构确定，引脚号 TODO 占位）+ `bsp/driver_skeletons.c`（16 个驱动骨架）。
+
+**Web 演示**（clone 即用，零依赖）：
+
+```bash
+python3 web/server.py
+# 浏览器打开 http://127.0.0.1:8787
+```
+
 ## 开发记录
 
 | 日期 | 里程碑 | 提交记录 |
