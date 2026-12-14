@@ -64,7 +64,8 @@
       </div>
     </div>
     <button id="btnParse">① 确定性解析器（core/parser）</button>
-    <button id="btnAgent" class="ghost">② Agent + skill（pi）</button>
+    <button id="btnPanorama" class="ghost">② 芯片全景图（主芯片+外围+接口）</button>
+    <button id="btnAgent" class="ghost">③ Agent + skill（pi）</button>
     <div class="stats" id="stats"></div>
     <div class="hint">演示流程：① 纯解析器秒级出网表；② pi agent 自主调 sch2netlist skill 出拓扑图与日志。</div>
   </div>
@@ -174,7 +175,23 @@ async function runAgent() {
   $('btnParse').disabled = false; $('btnAgent').disabled = false;
 }
 
+async function runPanorama() {
+  if (!project()) return alert('请填工程目录');
+  $('btnPanorama').disabled = true;
+  $('topo').innerHTML = '全景图生成中…';
+  try {
+    const r = await fetch('/api/panorama', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({project: project()})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || '失败');
+    $('topo').innerHTML = j.html;
+    $('stats').innerHTML = `<span>${j.summary}</span>`;
+  } catch (e) { $('topo').innerHTML = '<span class="hint">失败: ' + e.message + '</span>'; }
+  $('btnPanorama').disabled = false;
+}
+
 $('btnParse').onclick = runParse;
+$('btnPanorama').onclick = runPanorama;
 $('btnAgent').onclick = runAgent;
 </script>
 </body>

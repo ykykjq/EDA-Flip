@@ -17,7 +17,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "DEBUG",
@@ -35,7 +36,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "EMMC",
@@ -63,7 +65,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "EXP",
@@ -101,7 +104,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "GPIO",
@@ -129,7 +133,8 @@
       "pad": "1"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "LCM_EDP",
@@ -147,7 +152,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "LCM_MIPI_DSI AND TP",
@@ -189,7 +195,8 @@
       "pad": "1"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "LPDDR4",
@@ -207,7 +214,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "MIPI_CSI",
@@ -225,7 +233,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "MicroSD_Card",
@@ -265,7 +274,8 @@
       "pad": "1"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "POWER(RK809-5)_1_PMIC",
@@ -365,7 +375,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "POWER(RK809-5)_2_EXTENSION",
@@ -393,7 +404,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "POWER",
@@ -535,7 +547,8 @@
       "pad": "1"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "POWER_FLASH_POWER_MANAGE",
@@ -553,7 +566,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "RK3566_AUDIO INTERFACE",
@@ -591,7 +605,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "RK3566_DDR_PHY",
@@ -609,7 +624,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "RK3566_FLASHSD CONTROLLER",
@@ -627,7 +643,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "RK3566_OSCPLLPMUO12",
@@ -645,7 +662,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "RK3566_POWER&GND",
@@ -663,7 +681,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "RK3566_SARADCGPIO",
@@ -1315,7 +1334,32 @@
       "pad": "M6"
      }
     ]
-   }
+   },
+   "chip_table": [
+    {
+     "designator": "U6",
+     "nets": [
+      "",
+      "$17N2113",
+      "EMMC_CLKOUT/FLASH_DQS",
+      "EMMC_CMD",
+      "EMMC_D0/FLASH_D0",
+      "EMMC_D1/FLASH_D1",
+      "EMMC_D2/FLASH_D2",
+      "EMMC_D3/FLASH_D3",
+      "EMMC_D4/FLASH_D4",
+      "EMMC_D5/FLASH_D5",
+      "EMMC_D6/FLASH_D6",
+      "EMMC_D7/FLASH_D7",
+      "EMMC_DATA_STROBE",
+      "EMMC_RSTN",
+      "GND",
+      "VCCIO_FLASH",
+      "VCC_3V3"
+     ],
+     "net_count": 17
+    }
+   ]
   },
   {
    "page": "RK3566_USBPCLE PHY",
@@ -1343,7 +1387,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "RK3566_VI INTERFACE",
@@ -1379,7 +1424,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "RK3566_VO INTERFACE_1",
@@ -1397,7 +1443,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "RK3566_VO INTERFACE_2",
@@ -1437,7 +1484,8 @@
       "pad": "1"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "SDIO WIFIBT",
@@ -1485,7 +1533,8 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "USB OTG AND HOST",
@@ -1621,7 +1670,30 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": [
+    {
+     "designator": "FPC3",
+     "nets": [
+      "GND",
+      "I2C1_SCL_TP",
+      "I2C1_SDA_TP",
+      "TP_INT_A",
+      "TP_RST",
+      "VCC_3V3"
+     ],
+     "net_count": 6
+    },
+    {
+     "designator": "Q1",
+     "nets": [
+      "$13N31863",
+      "$13N32088",
+      "VCC5V0_USB_OTG"
+     ],
+     "net_count": 3
+    }
+   ]
   },
   {
    "page": "micro HDMI",
@@ -1661,7 +1733,8 @@
       "pad": "1"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "立创·泰山派愿景",
@@ -1679,12 +1752,14 @@
       "pad": "2"
      }
     ]
-   }
+   },
+   "chip_table": []
   },
   {
    "page": "立创·泰山派简介",
    "components": 0,
-   "nets": {}
+   "nets": {},
+   "chip_table": []
   }
  ],
  "total_components": 984,

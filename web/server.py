@@ -24,6 +24,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 PARSER = ROOT / 'core' / 'parser' / 'parse_eprj3.py'
+PANORAMA = ROOT / 'core' / 'parser' / 'render_panorama.py'
 SKILLS = ROOT / 'skills'
 RENDER = ROOT / 'web' / 'render_topology.js'
 PI = os.environ.get('PI_BIN', '/home/lqg/.nvm/versions/node/v24.18.0/bin/pi')
@@ -77,6 +78,17 @@ def _run_agent(project: str, page: str | None, system: str | None) -> dict:
         shutil.rmtree(workdir, ignore_errors=True)
 
 
+def _run_panorama(project: str) -> dict:
+    """芯片全景图：主芯片居中 + 外围芯片 + 接口链路（纯确定性，无模型）。"""
+    out = Path(tempfile.mkdtemp()) / 'panorama.html'
+    r = subprocess.run([sys.executable, str(PANORAMA), project, '-o', str(out)],
+                       capture_output=True, text=True, timeout=300)
+    if r.returncode != 0 or not out.exists():
+        raise RuntimeError(f'全景图失败: {r.stderr.strip()[:300]}')
+    main_line = r.stdout.strip().splitlines()[0] if r.stdout else ''
+    return {'ok': True, 'html': out.read_text(encoding='utf-8'), 'summary': main_line}
+
+
 class Handler(BaseHTTPRequestHandler):
     def _json(self, code, payload):
         body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
@@ -109,6 +121,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/api/parse':
                 netlist = _run_parser(project, req.get('page'))
                 self._json(200, {'ok': True, 'netlist': netlist})
+            elif path == '/api/panorama':
+                result = _run_panorama(project)
+                self._json(200, result)
             elif path == '/api/agent':
                 result = _run_agent(project, req.get('page'), req.get('system'))
                 self._json(200, {'ok': True, **result})

@@ -120,15 +120,24 @@ def parse_eprj3(project_path, page_name=None):
             comps = _page_components(recs)
             # 元件 id -> 位号（PCB 侧 ATTR.Designator）
             nets = defaultdict(list)
+            comp_nets = defaultdict(set)  # 元件 -> 其全部网络（芯片识别用）
             for cid in comps:
                 desig = desig_pcb.get(cid) or cid[:6]
                 for (pcid, pad), net in pad_nets.items():
                     if pcid == cid:
                         nets[net].append({'comp': desig, 'pad': pad})
+                        comp_nets[desig].add(net)
             pages_out.append({
                 'page': page,
                 'components': len(comps),
                 'nets': {n: v for n, v in nets.items()},
+                'chip_table': [
+                    {'designator': d,
+                     'nets': sorted(ns),
+                     'net_count': len(ns)}
+                    for d, ns in comp_nets.items()
+                    if len(ns) >= 3
+                ],
             })
     return {'project': project_path.name, 'pages': pages_out,
             'total_components': sum(p['components'] for p in pages_out),
