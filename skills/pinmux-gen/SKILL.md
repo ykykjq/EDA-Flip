@@ -1,25 +1,43 @@
 ---
 name: pinmux-gen
-description: Generate pin multiplexing (pinmux/pinctrl) configuration from a netlist and device datasheet. Use when the user wants pin configuration for a target SoC after sch2netlist produced a netlist.
+description: Generate pin multiplexing (pinmux) configuration from a JLCEDA Pro .eprj3 board — per-interface bus instance, signals, and the peripheral device on each net (e.g., I2C0 SCL/SDA → TCS4525_WT). Use after sch2netlist when the user wants pin config for driver development.
 ---
 
-# pinmux-gen — 网表 + 器件手册 → 引脚复用配置
+# pinmux-gen — 板级全景 → 引脚复用配置
 
-## 前置
+## 输入
 
-- 输入：`netlist.json`（sch2netlist 产物）与目标 SoC 的器件手册关键页
-  （引脚功能表 / pinmux 表，由用户提供或 agent 联网检索）。
-- 本 skill 依赖 sch2netlist 已完成。
+- `.eprj3` 工程目录（同 sch2netlist 的输入）；
+- 产出：接口实例清单（总线、实例号、信号、外设器件型号），驱动工程师可直接消费——
+  写设备树 pinctrl / 驱动初始化表。
 
-## 步骤（骨架，P2 里程碑填充实现）
+## 步骤
 
-1. 从 netlist 提取目标芯片（按位号前缀或器件名识别主控）所在的网络；
-2. 读器件手册的引脚功能表，按网络名语义匹配外设
-   （如 `USB_D+` → USB 功能、`I2C_SCL` → I2C、`LCD_*` → display）；
-3. 产出 `<工程>_pinmux.json`：每个外设的引脚复用 + 功能 + 电平参数；
-4. 无法从手册确认的函数，报告"需人工确认"，禁止编造。
+1. 调用确定性核（脚本在本 skill 的 `scripts/` 下，工程目录作为参数）：
 
-## 约束
+   ```bash
+   python3 <skill-dir>/scripts/gen_pinmux.py <工程目录> -o pinmux.json
+   ```
 
-- 只依据手册与网表推理，不确定处显式标注；
-- 输出 schema 见 docs/设计方案.md（P2 里程碑定稿）。
+2. 校验输出结构：`{project, main_chip, interfaces:[{bus, instance, signals, nets, external}], summary}`。
+   `interfaces` 为空或缺失关键总线（I²C/SD/eMMC）→ 报错并说明，不要编造。
+
+3. 向用户汇报：接口实例总数、按总线分布、每个接口的外设器件。
+   关键信息务必明示：哪个外设挂哪个总线实例（如 **PMIC RK809-5 挂 I²C0**、
+   **eMMC 挂 eMMC 总线 CMD+D0-D7**、**WiFi AP6212 挂 SDMMC1 + UART1**）。
+
+4. 若用户要设备树/驱动代码，继续走 drv-gen skill。
+
+## 数据源说明（如实告知）
+
+- 数据源：`pcb/PCB.epcb2` 的 PAD_NET（焊盘↔网络）+ 器件库 META.title（真型号）；
+  SCH 页与 PCB 元件 id 空间不同，页级网表会丢数据，故直接用 PCB 数据；
+- 接口实例由 RK3566 网络命名约定推导（`I2C0_SCL_PMIC` → I²C0.SCL）；
+- 拉电阻等无源件已过滤，外设显示官方器件型号。
+
+## 已验证样例
+
+立创·泰山派RK3566（16 个接口实例）：I²C0→TCS4525（CPU 供电 DCDC）、
+I²C1→AFC01（编码器座）、I²C2/I²C3→扩展排针、I²S1→RK809-5（PMIC）、
+I²S2→AP6212（WiFi）、eMMC→SDINBDG4-8G、SDMMC1→AP6212、SPI3/UART 排针、
+RGMII→以太网座、MIPI CSI→摄像头座。

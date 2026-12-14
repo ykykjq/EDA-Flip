@@ -1,0 +1,299 @@
+{
+ "project": "立创·泰山派RK3566开发板_copy",
+ "main_chip": "U20",
+ "interfaces": [
+  {
+   "bus": "I2C",
+   "instance": "I2C0",
+   "signals": [
+    "SCL",
+    "SDA"
+   ],
+   "nets": [
+    "I2C0_SCL_PMIC",
+    "I2C0_SDA_PMIC"
+   ],
+   "external": [
+    "TCS4525_WT"
+   ]
+  },
+  {
+   "bus": "I2C",
+   "instance": "I2C1",
+   "signals": [
+    "SCL",
+    "SDA"
+   ],
+   "nets": [
+    "I2C1_SCL_TP",
+    "I2C1_SDA_TP"
+   ],
+   "external": [
+    "AFC01-S06FCC-00"
+   ]
+  },
+  {
+   "bus": "I2C",
+   "instance": "I2C2",
+   "signals": [
+    "SCL",
+    "SDA"
+   ],
+   "nets": [
+    "I2C2_SCL_M0",
+    "I2C2_SDA_M0"
+   ],
+   "external": [
+    "0402WGF2201TCE"
+   ]
+  },
+  {
+   "bus": "I2C",
+   "instance": "I2C3",
+   "signals": [
+    "SCL",
+    "SDA"
+   ],
+   "nets": [
+    "I2C3_SCL_M1",
+    "I2C3_SDA_M1"
+   ],
+   "external": [
+    "PZ254-2-20-S"
+   ]
+  },
+  {
+   "bus": "I2S",
+   "instance": "I2S1",
+   "signals": [
+    "LRCK_TX",
+    "MCLK",
+    "SCLK_TX",
+    "SDI",
+    "SDO"
+   ],
+   "nets": [
+    "I2S1_LRCK_TX_M0_PMIC",
+    "I2S1_MCLK_M0_PMIC",
+    "I2S1_SCLK_TX_M0_PMIC",
+    "I2S1_SDI0_M0/PDM",
+    "I2S1_SDO0_M0_PMIC"
+   ],
+   "external": [
+    "RK809-5"
+   ]
+  },
+  {
+   "bus": "I2S",
+   "instance": "I2S2",
+   "signals": [
+    "LRCK_TX",
+    "SCLK_TX",
+    "SDI",
+    "SDO"
+   ],
+   "nets": [
+    "I2S2_LRCK_TX_M0",
+    "I2S2_SCLK_TX_M0",
+    "I2S2_SDI_M0",
+    "I2S2_SDO_M0"
+   ],
+   "external": [
+    "AP6212"
+   ]
+  },
+  {
+   "bus": "MIPI_CSI",
+   "instance": "MIPI_CSI",
+   "signals": [
+    "DN",
+    "DP"
+   ],
+   "nets": [
+    "MIPI_CSI_DN0",
+    "MIPI_CSI_DN1",
+    "MIPI_CSI_DN2",
+    "MIPI_CSI_DN3",
+    "MIPI_CSI_DP0",
+    "MIPI_CSI_DP1",
+    "MIPI_CSI_DP2",
+    "MIPI_CSI_DP3"
+   ],
+   "external": [
+    "FPC-05F-30PH20"
+   ]
+  },
+  {
+   "bus": "PDM",
+   "instance": "PDM0",
+   "signals": [
+    "CLK"
+   ],
+   "nets": [
+    "PDM_CLK0_M0_PMIC"
+   ],
+   "external": [
+    "RK809-5"
+   ]
+  },
+  {
+   "bus": "RGMII",
+   "instance": "RGMII",
+   "signals": [
+    "RXD",
+    "TXD"
+   ],
+   "nets": [
+    "PHY_RXD0",
+    "PHY_RXD1",
+    "PHY_RXD2",
+    "PHY_RXD3",
+    "PHY_TXD0",
+    "PHY_TXD1",
+    "PHY_TXD2",
+    "PHY_TXD3"
+   ],
+   "external": [
+    "AFE03-S39FMA-1H"
+   ]
+  },
+  {
+   "bus": "SDMMC",
+   "instance": "SDMMC0",
+   "signals": [
+    "CLK",
+    "CMD",
+    "D"
+   ],
+   "nets": [
+    "SDMMC0_CLK",
+    "SDMMC0_CMD",
+    "SDMMC0_D0",
+    "SDMMC0_D1",
+    "SDMMC0_D2",
+    "SDMMC0_D3"
+   ],
+   "external": [
+    "0402WGF220JTCE",
+    "KLXES15AAA1"
+   ]
+  },
+  {
+   "bus": "SDMMC",
+   "instance": "SDMMC1",
+   "signals": [
+    "CLK",
+    "CMD",
+    "D"
+   ],
+   "nets": [
+    "SDMMC1_CLK",
+    "SDMMC1_CMD",
+    "SDMMC1_D0",
+    "SDMMC1_D1",
+    "SDMMC1_D2",
+    "SDMMC1_D3"
+   ],
+   "external": [
+    "0402WGF220JTCE",
+    "AP6212"
+   ]
+  },
+  {
+   "bus": "SPI",
+   "instance": "SPI3",
+   "signals": [
+    "MISO",
+    "MOSI"
+   ],
+   "nets": [
+    "SPI3_MISO_M1",
+    "SPI3_MOSI_M1"
+   ],
+   "external": [
+    "PZ254-2-20-S"
+   ]
+  },
+  {
+   "bus": "UART",
+   "instance": "UART0",
+   "signals": [
+    "RX",
+    "TX"
+   ],
+   "nets": [
+    "UART0_RX",
+    "UART0_TX"
+   ],
+   "external": [
+    "AFE03-S39FMA-1H"
+   ]
+  },
+  {
+   "bus": "UART",
+   "instance": "UART1",
+   "signals": [
+    "RX",
+    "TX"
+   ],
+   "nets": [
+    "UART1_RX_M0",
+    "UART1_TX_M0"
+   ],
+   "external": [
+    "AP6212"
+   ]
+  },
+  {
+   "bus": "UART",
+   "instance": "UART3",
+   "signals": [
+    "RX",
+    "TX"
+   ],
+   "nets": [
+    "UART3_RX_M1",
+    "UART3_TX_M1"
+   ],
+   "external": [
+    "PZ254-2-20-S"
+   ]
+  },
+  {
+   "bus": "eMMC",
+   "instance": "eMMC",
+   "signals": [
+    "CMD",
+    "D"
+   ],
+   "nets": [
+    "EMMC_CMD",
+    "EMMC_D0/FLASH_D0",
+    "EMMC_D1/FLASH_D1",
+    "EMMC_D2/FLASH_D2",
+    "EMMC_D3/FLASH_D3",
+    "EMMC_D4/FLASH_D4",
+    "EMMC_D5/FLASH_D5",
+    "EMMC_D6/FLASH_D6",
+    "EMMC_D7/FLASH_D7"
+   ],
+   "external": [
+    "SDINBDG4-8G"
+   ]
+  }
+ ],
+ "summary": {
+  "total": 16,
+  "by_bus": {
+   "I2C": 4,
+   "I2S": 2,
+   "MIPI_CSI": 1,
+   "PDM": 1,
+   "RGMII": 1,
+   "SDMMC": 2,
+   "SPI": 1,
+   "UART": 3,
+   "eMMC": 1
+  }
+ }
+}

@@ -89,6 +89,19 @@ def _run_panorama(project: str) -> dict:
     return {'ok': True, 'html': out.read_text(encoding='utf-8'), 'summary': main_line}
 
 
+def _run_pinmux(project: str) -> dict:
+    """板级全景 -> 引脚复用配置（确定性，无模型）。"""
+    out = Path(tempfile.mkdtemp()) / 'pinmux.json'
+    r = subprocess.run([sys.executable, str(ROOT / 'skills/pinmux-gen/scripts/gen_pinmux.py'),
+                        project, '-o', str(out)],
+                       capture_output=True, text=True, timeout=300)
+    if r.returncode != 0 or not out.exists():
+        raise RuntimeError(f'pinmux 失败: {r.stderr.strip()[:300]}')
+    data = json.loads(out.read_text(encoding='utf-8'))
+    return {'ok': True, 'pinmux': data,
+            'summary': f"{data['summary']['total']} 个接口实例 · 主芯片 {data.get('main_chip','')}"}
+
+
 class Handler(BaseHTTPRequestHandler):
     def _json(self, code, payload):
         body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
@@ -123,6 +136,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, {'ok': True, 'netlist': netlist})
             elif path == '/api/panorama':
                 result = _run_panorama(project)
+                self._json(200, result)
+            elif path == '/api/pinmux':
+                result = _run_pinmux(project)
                 self._json(200, result)
             elif path == '/api/agent':
                 result = _run_agent(project, req.get('page'), req.get('system'))

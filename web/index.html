@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>EDA-Flip — 原理图 → 拓扑图</title>
+<title>EDA-Flip — 原理图 → 板级全景</title>
 <style>
   :root { --bg:#0f1420; --panel:#1a2233; --line:#2a3752; --txt:#dbe4f5; --dim:#8fa0c0; --acc:#4a9eff; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
          background:var(--bg); color:var(--txt); }
-  .wrap { max-width:1080px; margin:0 auto; padding:24px 20px 60px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:24px 20px 60px; }
   h1 { font-size:20px; margin:0 0 4px; }
   h1 small { color:var(--dim); font-weight:400; font-size:13px; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:10px;
@@ -25,20 +25,23 @@
   .stats { display:flex; gap:18px; margin-top:12px; color:var(--dim); font-size:13px; flex-wrap:wrap; }
   .stats b { color:var(--txt); font-size:16px; }
   #log { background:#0d1220; border:1px solid var(--line); border-radius:8px;
-    padding:12px; height:260px; overflow:auto; font:12px/1.6 ui-monospace,monospace;
+    padding:12px; height:220px; overflow:auto; font:12px/1.6 ui-monospace,monospace;
     white-space:pre-wrap; color:var(--dim); }
-  .tag { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px;
-    background:#23344d; color:#9fd0ff; margin-left:8px; }
-  .tag.warn { background:#4d3a1e; color:#ffce7a; }
-  #topo { background:#0d1220; border:1px solid var(--line); border-radius:8px; padding:10px; }
-  #topo svg { display:block; max-width:100%; }
+  #topo { background:#0d1220; border:1px solid var(--line); border-radius:8px; padding:10px;
+    text-align:center; }
+  #topo svg { max-width:100%; height:auto; }
   .hint { color:var(--dim); font-size:12px; margin-top:8px; }
-  a { color:var(--acc); }
+  table.pinmux { width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.pinmux th { text-align:left; color:var(--dim); font-weight:600;
+    padding:6px 8px; border-bottom:1px solid var(--line); }
+  table.pinmux td { padding:6px 8px; border-bottom:1px solid #1c2942; color:var(--txt); }
+  table.pinmux td.bus { color:#9fd0ff; font-weight:600; }
+  table.pinmux td.sig { color:#aab8d8; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>EDA-Flip <small>原理图 → 网表 → 拓扑图（本地演示）</small></h1>
+  <h1>EDA-Flip <small>原理图 → 板级全景（RK3566 居中 + 接口实例标注）</small></h1>
 
   <div class="card">
     <div class="row">
@@ -47,7 +50,7 @@
         <input type="text" id="project" placeholder="/home/lqg/Documents/LCEDA-Pro/projects/立创·泰山派RK3566开发板_copy">
       </div>
       <div>
-        <label>目标系统（agent 生成阶段用）</label>
+        <label>目标系统（agent 生成固件用）</label>
         <select id="system">
           <option value="">不指定</option>
           <option>Linux (RK3566)</option>
@@ -57,22 +60,21 @@
         </select>
       </div>
     </div>
-    <div class="row">
-      <div>
-        <label>原理图页（可选，留空 = 全部页）</label>
-        <select id="page"><option value="">全部页</option></select>
-      </div>
-    </div>
-    <button id="btnParse">① 确定性解析器（core/parser）</button>
-    <button id="btnPanorama" class="ghost">② 芯片全景图（主芯片+外围+接口）</button>
+    <button id="btnPanorama">① 板级全景图</button>
+    <button id="btnPinmux" class="ghost">② 引脚复用配置（接口实例）</button>
     <button id="btnAgent" class="ghost">③ Agent + skill（pi）</button>
     <div class="stats" id="stats"></div>
-    <div class="hint">演示流程：① 纯解析器秒级出网表；② pi agent 自主调 sch2netlist skill 出拓扑图与日志。</div>
+    <div class="hint">① 纯确定性解析（clone 即用、零依赖）；② 走 pi agent 自主执行 sch2netlist skill。</div>
   </div>
 
   <div class="card">
-    <label>网络拓扑（渲染自网表）</label>
-    <div id="topo"><span class="hint">点上方按钮开始</span></div>
+    <label>板级全景</label>
+    <div id="topo"><span class="hint">点上方按钮生成</span></div>
+  </div>
+
+  <div class="card">
+    <label>引脚复用配置（接口实例 → 信号 → 外设器件）</label>
+    <div id="pinmux"><span class="hint">点上方按钮②生成</span></div>
   </div>
 
   <div class="card">
@@ -84,114 +86,79 @@
 const $ = id => document.getElementById(id);
 const project = () => $('project').value.trim();
 
-async function api(path, body) {
-  const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify(body)});
-  const j = await r.json();
-  if (!j.ok) throw new Error(j.error || '请求失败');
-  return j;
-}
-
-// 标签：net → {pins, comps:Set}
-function aggregate(netlist) {
-  const agg = [];
-  for (const p of netlist.pages || []) {
-    for (const [net, items] of Object.entries(p.nets || {})) {
-      const comps = [...new Set(items.map(i => i.comp))];
-      agg.push({net, pins: items.length, comps, page: p.page});
-    }
-  }
-  agg.sort((a,b) => b.pins - a.pins);
-  return agg;
-}
-
-function renderSVG(netlist) {
-  const agg = aggregate(netlist).slice(0, 30);
-  const nodeH = 26, gapY = 46, W = 1000;
-  const H = agg.length * gapY + 60;
-  const esc = s => String(s ?? '').replace(/[&<>"]/g, m =>
-    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-  const sh = s => { s = String(s ?? ''); return s.length > 8 ? s.slice(0,8)+'…' : s; };
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">`;
-  svg += `<text x="20" y="24" font-size="15" fill="#dbe4f5">${esc(netlist.project)} — 网络拓扑（前 ${agg.length} 网络）</text>`;
-  agg.forEach((n, i) => {
-    const y = 48 + i * gapY;
-    svg += `<rect x="10" y="${y}" width="86" height="${nodeH}" rx="6" fill="#23344d" stroke="#4a9eff"/>`;
-    svg += `<text x="53" y="${y+17}" text-anchor="middle" font-size="10" fill="#9fd0ff">${esc(sh(n.net))}</text>`;
-    svg += `<line x1="96" y1="${y+13}" x2="126" y2="${y+13}" stroke="#4a9eff" stroke-width="2"/>`;
-    n.comps.slice(0,8).forEach((c,j) => {
-      const cx = 136 + j * 102;
-      svg += `<text x="${cx}" y="${y+17}" font-size="10" fill="#aab8d8">${esc(sh(c))}</text>`;
-      svg += `<line x1="130" y1="${y+13}" x2="${cx-4}" y2="${y+13}" stroke="#2a3752" stroke-width="1"/>`;
-    });
-    if (n.comps.length > 8)
-      svg += `<text x="${136+8*102}" y="${y+17}" font-size="10" fill="#8fa0c0">…${n.comps.length-8}</text>`;
-    svg += `<text x="${W-12}" y="${y+17}" text-anchor="end" font-size="10" fill="#8fa0c0">${n.pins} pins</text>`;
-  });
-  $('topo').innerHTML = svg;
-}
-
-function renderStats(netlist) {
-  const comps = netlist.pages.reduce((s,p) => s + (p.components||0), 0);
-  const nets = aggregate(netlist).length;
-  $('stats').innerHTML =
-    `<span>页数 <b>${netlist.pages.length}</b></span><span>元件 <b>${comps}</b></span>` +
-    `<span>网络 <b>${nets}</b></span>`;
-}
-
-async function runParse() {
-  if (!project()) return alert('请填工程目录');
-  $('btnParse').disabled = true; $('btnAgent').disabled = true;
-  $('log').textContent = '解析中…';
-  try {
-    const j = await api('/api/parse', {project: project(), page: $('page').value || null});
-    renderStats(j.netlist);
-    renderSVG(j.netlist);
-    $('log').textContent = '已完成（确定性解析器，无需模型）。窗外见拓扑图。';
-  } catch (e) {
-    $('log').textContent = '失败: ' + e.message;
-  }
-  $('btnParse').disabled = false; $('btnAgent').disabled = false;
-}
-
-async function runAgent() {
-  if (!project()) return alert('请填工程目录');
-  $('btnParse').disabled = true; $('btnAgent').disabled = true;
-  $('log').textContent = 'agent 启动中（pi + sch2netlist skill）…';
-  try {
-    const j = await api('/api/agent',
-      {project: project(), page: $('page').value || null, system: $('system').value || null});
-    $('log').textContent = j.logs || '（无输出）';
-    if (j.topology) {
-      $('log').textContent += `\n\n拓扑图产物: ${j.topology}`;
-      fetch(j.topology).then(r => r.text()).then(html => {
-        const m = html.match(/<body>([\s\S]*)<\/body>/);
-        $('topo').innerHTML = m ? `<pre style="color:#aab8d8;font:12px/1.6 ui-monospace;white-space:pre-wrap">${m[1].replace(/<[^>]+>/g,'')}</pre>` : html;
-      }).catch(()=>{});
-    }
-  } catch (e) {
-    $('log').textContent = '失败: ' + e.message;
-  }
-  $('btnParse').disabled = false; $('btnAgent').disabled = false;
-}
+function showSVG(html) { $('topo').innerHTML = html; }
 
 async function runPanorama() {
   if (!project()) return alert('请填工程目录');
   $('btnPanorama').disabled = true;
-  $('topo').innerHTML = '全景图生成中…';
+  $('btnAgent').disabled = true;
+  $('topo').innerHTML = '<span class="hint">解析中…</span>';
   try {
-    const r = await fetch('/api/panorama', {method:'POST', headers:{'Content-Type':'application/json'},
+    const r = await fetch('/api/panorama', {method:'POST',
+      headers:{'Content-Type':'application/json'},
       body: JSON.stringify({project: project()})});
     const j = await r.json();
     if (!j.ok) throw new Error(j.error || '失败');
-    $('topo').innerHTML = j.html;
+    showSVG(j.html);
     $('stats').innerHTML = `<span>${j.summary}</span>`;
-  } catch (e) { $('topo').innerHTML = '<span class="hint">失败: ' + e.message + '</span>'; }
+    $('log').textContent = '已完成（确定性解析器，无需模型）。全景见上图。';
+  } catch (e) {
+    $('topo').innerHTML = '<span class="hint">失败: ' + e.message + '</span>';
+    $('log').textContent = '失败: ' + e.message;
+  }
   $('btnPanorama').disabled = false;
+  $('btnAgent').disabled = false;
 }
 
-$('btnParse').onclick = runParse;
+async function runAgent() {
+  if (!project()) return alert('请填工程目录');
+  $('btnPanorama').disabled = true;
+  $('btnAgent').disabled = true;
+  $('log').textContent = 'agent 启动中（pi + sch2netlist skill）…';
+  try {
+    const r = await fetch('/api/agent', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({project: project(), system: $('system').value || null})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || '失败');
+    $('log').textContent = j.logs || '（无输出）';
+    if (j.topology) {
+      $('log').textContent += `\n\n拓扑图产物: ${j.topology}`;
+    }
+  } catch (e) {
+    $('log').textContent = '失败: ' + e.message;
+  }
+  $('btnPanorama').disabled = false;
+  $('btnAgent').disabled = false;
+}
+
+async function runPinmux() {
+  if (!project()) return alert('请填工程目录');
+  $('btnPanorama').disabled = true; $('btnPinmux').disabled = true; $('btnAgent').disabled = true;
+  $('pinmux').innerHTML = '<span class="hint">生成中…</span>';
+  try {
+    const r = await fetch('/api/pinmux', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({project: project()})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || '失败');
+    const rows = j.pinmux.interfaces.map(i =>
+      `<tr><td class="bus">${i.bus} ${i.instance}</td>` +
+      `<td class="sig">${(i.signals||[]).join(' / ')}</td>` +
+      `<td>${(i.external||[]).join(', ')}</td></tr>`).join('');
+    $('pinmux').innerHTML =
+      `<table class="pinmux"><tr><th>接口实例</th><th>信号</th><th>外设器件</th></tr>${rows}</table>`;
+    $('stats').innerHTML = `<span>${j.summary}</span>`;
+    $('log').textContent = '引脚复用配置已生成（见上表）。';
+  } catch (e) {
+    $('pinmux').innerHTML = '<span class="hint">失败: ' + e.message + '</span>';
+    $('log').textContent = '失败: ' + e.message;
+  }
+  $('btnPanorama').disabled = false; $('btnPinmux').disabled = false; $('btnAgent').disabled = false;
+}
+
 $('btnPanorama').onclick = runPanorama;
+$('btnPinmux').onclick = runPinmux;
 $('btnAgent').onclick = runAgent;
 </script>
 </body>
