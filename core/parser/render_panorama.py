@@ -144,7 +144,9 @@ def main():
 
 def render(main, chips, links, width=1150, height=680):
     esc = lambda s: H.escape(str(s))
-    others = sorted(((c['designator'], c) for c in chips.values()),
+    # 只画真实芯片（≥3 网络或带功能名）；电阻电容等无源件不画框
+    others = sorted(((c['designator'], c) for c in chips.values()
+                     if len(c['nets']) >= 3 or c.get('func')),
                     key=lambda kv: -len(kv[1]['nets']))
     cx, cy, R = 575, 340, 255
     pos = {}
