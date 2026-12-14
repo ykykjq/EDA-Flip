@@ -1,0 +1,47 @@
+# .eprj3 / .esch2 格式验证笔记（P1 技术验证结论）
+
+> 验证环境：lceda-pro 4.1.128.eafc08c8（HALF_OFFLINE），样例工程 AT89C51-SimpleBoard
+> 验证日期：2026-12-14。结论以本机 `lceda-pro doc format` 输出为准（格式随版本漂移）。
+
+## 文件布局（folder 格式工程）
+
+```
+<Project>.eprj3                     # JSON 清单：boards/schematics/sheets/pcbs 的 UUID 表
+sch/<SchematicName>/<PageName>.esch2  # 原理图页源码（DOCHEAD 记录流，真实数据）
+sch/<SchematicName>/<SchematicName>.ecfg
+pcb/…  panel/…                       # PCB/面板同构
+```
+
+- `.eprj3` 清单字段：`profile.schematics.*.uuid`、`profile.sheets.*.uuid`（页定位链）、
+  `default_sheet`、`config.defaultSheet`；
+- 页文件由清单 UUID 直接定位，无需打开编辑器即可读取（离线解析成立）。
+
+## .esch2 记录流格式
+
+- 每行一条记录：`{"type":"<TYPE>","ticket":N,"id":"..."}||{"payload"}|`（管道分隔，顺序即文件顺序）；
+- 记录类型常量：`DOCHEAD` / `META` / `TABLE` / `COMPONENT` / `ATTR` / `WIRE` / `LINE` / `PIN` /
+  `PAD_NET` / `TEXT` / `RECT` 等；每条记录 jack 解析即可，无嵌套跨行结构。
+
+## P1 解析层只需要 4 类记录
+
+| 记录 | 内容 | 用途 |
+|---|---|---|
+| `COMPONENT` | 元件实例（attrs：DeviceName/Devices/SymbolName/Symbols/FootprintName/Footprints，均为逐键 JSON 字符串） | 器件清单 + 位号 |
+| `ATTR` | 键值属性（位号、器件 uuid、网络名、引脚名……），`parentId` 挂父图元 | 属性/位号/网络名 |
+| `PAD_NET` | 焊盘↔网络映射表：id 为键式数组串 `["PAD_NET", 元件id, 焊盘号, 局部id]`，载荷 `padNet`/`padLen`/`propagationDelay` | **网表核心**：元件焊盘→网络 |
+| `WIRE`+`LINE` | 导线组：group id + 成员 LINE（lineGroup 指向组），组级 ATTR 挂网络名 | 网络连通（WIRE/LINE 可选，netlist 主要靠 PAD_NET） |
+
+## 关键结论
+
+1. **网表直接从 PAD_NET + ATTR 读**，不需要从导线几何还原连通性（在线 Canvas API 踩过的坑在文件层不存在）；
+2. 生成端注意【联动增删】：COMPONENT 与 ATTR、PAD_NET 同生命周期（写盘必须成组）；
+3. 坐标系：eprj3 本地文件 Y 轴向上（`yAxisDirection:"up"`，笛卡尔），与 Canvas API 的屏幕系（Y 向下）互为相反数——跨层换算时注意；
+4. 解析流程：清单 → 页 .esch2 → 按 type 过滤 4 类记录 → 重组 (元件, 引脚, 网络) 三元组 → 器件手册匹配（外部输入）。
+
+## 开发命令备忘
+
+```bash
+lceda-pro doc format --search <kw>          # 找类型名
+lceda-pro doc format --class-name <Type>    # 字段定义
+lceda-pro format validate --file page.esch2 # 生成后校验（校验 DOCHEAD 流，不是 .eprj3 清单）
+```
