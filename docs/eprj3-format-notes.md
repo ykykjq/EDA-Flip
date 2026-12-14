@@ -1,6 +1,6 @@
 # .eprj3 / .esch2 格式验证笔记（P1 技术验证结论）
 
-> 验证环境：lceda-pro 4.1.128.eafc08c8（HALF_OFFLINE），样例工程 AT89C51-SimpleBoard
+> 验证环境：lceda-pro 4.1.128.eafc08c8（HALF_OFFLINE），样例工程 立创·泰山派RK3566（POWER 页，58 元件/99 引脚/36 导线）
 > 验证日期：2026-12-14。结论以本机 `lceda-pro doc format` 输出为准（格式随版本漂移）。
 
 ## 文件布局（folder 格式工程）
@@ -37,6 +37,21 @@ pcb/…  panel/…                       # PCB/面板同构
 2. 生成端注意【联动增删】：COMPONENT 与 ATTR、PAD_NET 同生命周期（写盘必须成组）；
 3. 坐标系：eprj3 本地文件 Y 轴向上（`yAxisDirection:"up"`，笛卡尔），与 Canvas API 的屏幕系（Y 向下）互为相反数——跨层换算时注意；
 4. 解析流程：清单 → 页 .esch2 → 按 type 过滤 4 类记录 → 重组 (元件, 引脚, 网络) 三元组 → 器件手册匹配（外部输入）。
+
+## 云端工程读取路径（泰山派验证结论，2026-12-14）
+
+云端工程（无本地 .eprj3）实测：
+
+1. **Canvas API 读取链路可行**：`sch_PrimitiveComponent.getAll()` +
+   `getAllPinsByPrimitiveId()` + `sch_PrimitiveWire.getAll()`（需页激活，
+   `dmt_EditorControl.openDocument(pageUuid)` 激活后读取）；
+2. **⚠️ 引脚 `net` 字段读出为空**：`waitForAllDocsConsistent` 后重读仍空，
+   `getNetlistFile` 返回 undefined —— 画布读模型的 pin.net 不填充；
+3. **拓扑用几何重建**：引脚坐标落在导线线段（水平/垂直，容差 0.3 单位）上即归属
+   该导线的 `net`（WIRE 组语义）。实测 99/99 引脚命中，重建出 6 个网络
+   （GND 42 脚 / VCC5V0_SYS 11 / VCC3V3_SYS 7 / VCC12V_DCIN 6 / +12V 3）；
+4. 本地 folder 工程走 .esch2 文件解析（离线、CI 可跑）；云端工程走 Canvas API
+   读取 + 几何重建。core/parser 两条路径都要支持。
 
 ## 开发命令备忘
 
