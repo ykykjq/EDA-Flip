@@ -1,184 +1,215 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""芯片级全景图：RK3566 居中，外围芯片按接口连接。
+"""芯片全景图（驱动级粒度）：主芯片居中，外围芯片真名 + 接口实例（I²C0/I²S2/SDMMC1…）。
 
-数据源：pcb/PCB.epcb2 —— COMPONENT（元件，attrs 带 Designator/Unique ID）
-+ PAD_NET（焊盘↔网络）。芯片间链路 = 共享的非电源网络；
-接口类型由网络名规则归类（USB/I2C/SPI/eMMC/DDR/PCIe/HDMI/DP/UART/I2S…）。
+数据源：pcb/PCB.epcb2（PAD_NET 焊盘↔网络）+ 页标题（PMIC 等线索）。
+接口实例由共享网络名推导：RK3566 网络命名约定 <IP><总线号>_<信号>_<mux>，
+如 I2C0_SCL_PMIC / SDMMC1_CMD / I2S2_LRCK_TX_M0 / MIPI_CSI_DP0 / LPDDR4_A0_A。
 """
 import argparse
+import html as H
 import json
+import math
 import re
 from collections import defaultdict
 from pathlib import Path
 
 RECORD_RE = re.compile(r'\{"type":"(\w+)","ticket":\d+,"id":"((?:[^"\\]|\\.)*)"\}\|\|\{(.*)\}\|\s*$')
-POWER_NET = re.compile(r'^(GND|VCC|VDD|VSS|AVDD|DVDD|AVCC|DVCC|VPP|VBUS|VBAT|VREF|NC|TEST)')
-INTERFACE_RULES = [
-    (re.compile(r'USB|OTG|D\+|D-'), 'USB'),
-    (re.compile(r'I2C|SDA|SCL'), 'I²C'),
-    (re.compile(r'SPI|SCLK|MOSI|MISO|CS\d'), 'SPI'),
-    (re.compile(r'eMMC|EMMC|Emmc'), 'eMMC'),
-    (re.compile(r'SDIO|SD_CLK|SD_CMD|SD_DATA'), 'SDIO'),
-    (re.compile(r'DDR|DQ\d|CA\d|CMD'), 'DDR'),
-    (re.compile(r'PCIe|REFCLK|PERST|WAKE'), 'PCIe'),
-    (re.compile(r'HDMI'), 'HDMI'),
-    (re.compile(r'^DP_|DP0|DP1|DPAUX'), 'DP/eDP'),
-    (re.compile(r'UART|TXD|RXD'), 'UART'),
-    (re.compile(r'I2S|PCM|SPDIF|AUDIO|HP_OUT|SPK|MIC'), 'I²S/音频'),
-    (re.compile(r'GPIO|P\d'), 'GPIO'),
-    (re.compile(r'PWM|BUZZ'), 'PWM'),
-    (re.compile(r'ETH|RGMII|MDIO'), '以太网'),
+
+# 网络名 → 接口实例（顺序即优先级）
+BUS_RULES = [
+    (re.compile(r'^(I2C|IIC|I²C)(\d*)_'), 'I²C'),
+    (re.compile(r'^(I2S|IIS)(\d*)_'), 'I²S'),
+    (re.compile(r'^(SDMMC|SDIO|SD)(\d*)_'), 'SD/SDIO'),
+    (re.compile(r'^(SPI|QSPI)(\d*)_'), 'SPI'),
+    (re.compile(r'^(UART|UART\d)'), 'UART'),
+    (re.compile(r'^EMMC_'), 'eMMC'),
+    (re.compile(r'^FLASH_'), 'NAND Flash'),
+    (re.compile(r'^LPDDR4?_'), 'LPDDR4 (DDR)'),
+    (re.compile(r'^MIPI_(CSI|DSI)'), 'MIPI'),
+    (re.compile(r'^PHY_(MDC|MDIO|RXCLK|RXD|TXCLK|TXD|INT|CLK)'), 'RGMII/以太网'),
+    (re.compile(r'^USB\d?_?'), 'USB'),
+    (re.compile(r'^DP\d|eDP'), 'DP/eDP'),
+    (re.compile(r'^HDMI'), 'HDMI'),
+    (re.compile(r'^PDM_CLK'), 'PDM'),
+    (re.compile(r'^GPIO(\d)_'), 'GPIO'),
 ]
+POWER_NET = re.compile(r'^(GND|VCC|VDD|VSS|AVDD|DVDD|NC|TEST|CLK\d_M0)')
 
 
-def parse_pcb(pcb_path):
-    comps, pad_nets = {}, defaultdict(set)
-    for line in open(pcb_path, encoding='utf-8'):
+def interface_instances(net_names):
+    """从共享网络名提取接口实例：{'I²C0': 2, 'I²S2': 4}（去编号聚合到实例）。"""
+    found = defaultdict(lambda: defaultdict(int))
+    for n in net_names:
+        if not n or POWER_NET.match(str(n)):
+            continue
+        for rule, base in BUS_RULES:
+            m = rule.match(str(n))
+            if m:
+                num = m.group(2) if m.re.groups >= 2 else ''
+                found[base][f'{base}{num}'] += 1
+                break
+    out = {}
+    for base, insts in found.items():
+        for inst, cnt in insts.items():
+            out[inst] = out.get(inst, 0) + cnt
+    return out
+
+
+def parse_project(project: Path):
+    # PCB：位号、网络
+    desig_by_id, pad_nets = {}, defaultdict(set)
+    for line in open(next(project.glob('pcb/*.epcb2')), encoding='utf-8'):
         m = RECORD_RE.match(line.strip())
         if not m:
             continue
-        typ, hid = m.group(1), m.group(2)
+        t, hid = m.group(1), m.group(2)
         try:
             d = json.loads('{' + m.group(3) + '}')
         except json.JSONDecodeError:
             continue
-        if typ == 'COMPONENT':
-            # attrs 是逐键 JSON 字符串
-            attrs = {}
-            for k, v in (d.get('attrs') or {}).items():
-                try:
-                    attrs[k] = json.loads(v) if isinstance(v, str) else v
-                except json.JSONDecodeError:
-                    attrs[k] = v
-            comps[hid] = {'designator': attrs.get('Designator') or hid[:6],
-                         'unique': attrs.get('Unique ID') or '',
-                         'pins': 0}
-        elif typ == 'ATTR' and d.get('key') == 'Designator':
-            comps.setdefault(d.get('parentId') or hid, {'designator': hid[:6],
-                         'unique': '', 'pins': 0})['designator'] = d.get('value', hid[:6])
-        elif typ == 'PAD_NET':
+        if t == 'ATTR' and d.get('key') == 'Designator':
+            desig_by_id[d.get('parentId') or hid] = d.get('value')
+        elif t == 'PAD_NET':
             try:
                 arr = json.loads(json.loads('"' + hid + '"'))
             except (json.JSONDecodeError, TypeError):
                 continue
             if isinstance(arr, list) and arr[0] == 'PAD_NET':
                 pad_nets[arr[1]].add(d.get('padNet', ''))
-    # 焊盘数
-    for line in open(pcb_path, encoding='utf-8'):
-        if '"type":"PAD"' in line:
-            m2 = RECORD_RE.match(line.strip())
-            if m2 and m2.group(1) == 'PAD':
-                # PAD.id = <元件id><局部id>，前缀即元件
-                pass  # 焊盘计数省略，用 PAD_NET 条目数近似
-    for cid, nets in pad_nets.items():
-        comps.setdefault(cid, {'designator': cid[:6], 'unique': '', 'pins': 0})['pins'] = len(nets)
-    return comps, pad_nets
-
-
-def build_chips(comps, pad_nets):
+    # 元件网络（去电源）
     chips = {}
-    for cid, info in comps.items():
-        nets = {n for n in pad_nets.get(cid, set()) if not POWER_NET.match(str(n))}
-        if info['pins'] >= 8 or len(nets) >= 5:
-            chips[cid] = {'designator': info['designator'], 'nets': nets}
-    if not chips:
-        return {}, {}
-    main_cid = max(chips, key=lambda c: len(chips[c]['nets']))
+    for cid, nets in pad_nets.items():
+        nets = {n for n in nets if n and not POWER_NET.match(str(n))}
+        if nets:
+            chips[cid] = {'designator': desig_by_id.get(cid, cid[:6]), 'nets': nets}
+    main_cid = max(chips, key=lambda c: len(chips[c]['nets'])) if chips else None
+    if not main_cid:
+        return None, {}
     main = chips.pop(main_cid)
     main['is_main'] = True
-    return main_cid, main, chips
-
-
-def interface_of(net_names):
-    for rule, name in INTERFACE_RULES:
-        if any(rule.search(n) for n in net_names):
-            return name
-    return '其他'
+    # 功能名：网络语义 + 页标题线索
+    page_hints = {}
+    for page_file in project.glob('sch/*/*.esch2'):
+        if 'PMIC' in page_file.stem.upper():
+            page_hints['PMIC'] = 'PMIC (RK809)'
+    for cid, chip in chips.items():
+        nets = chip['nets']
+        if any('PMIC_' in n or n.startswith('I2C0') for n in nets) and 'PMIC' in page_hints:
+            chip['func'] = 'PMIC RK809-5'
+        elif any(n.startswith('LPDDR4') for n in nets):
+            chip['func'] = 'LPDDR4 DRAM'
+        elif any(n.startswith('EMMC') or n.startswith('FLASH_') for n in nets):
+            chip['func'] = 'eMMC / NAND'
+        elif any(n.startswith('MIPI_CSI') for n in nets):
+            chip['func'] = 'Camera (MIPI CSI)'
+        elif any(n.startswith('PHY_') for n in nets):
+            chip['func'] = 'Ethernet PHY'
+        else:
+            chip['func'] = ''
+    return main, chips
 
 
 def main():
-    ap = argparse.ArgumentParser(description='.eprj3 -> 芯片全景图 HTML')
+    ap = argparse.ArgumentParser(description='.eprj3 -> 芯片全景图 HTML（驱动级）')
     ap.add_argument('project')
     ap.add_argument('-o', '--output', default='panorama.html')
     args = ap.parse_args()
-    project = Path(args.project)
-    pcb = next(project.glob('pcb/*.epcb2'), None)
-    assert pcb, '未找到 pcb/*.epcb2'
-    comps, pad_nets = parse_pcb(pcb)
-    main_cid, main, chips = build_chips(comps, pad_nets)
-    if not main:
+    main_chip, chips = parse_project(Path(args.project))
+    if not main_chip:
         print('未识别到主芯片')
         return 1
 
-    # 芯片间链路：共享非电源网络（排除主芯片自身）
     links = []
     for cid, chip in chips.items():
-        if chip is main or cid == main_cid:
+        shared = chip['nets'] & main_chip['nets']
+        # 噪声过滤：≥3 组信号或带功能名的才算链路（单/双网电阻电容滤除）
+        if len(shared) < 3 and not chip.get('func'):
             continue
-        shared = chip['nets'] & main['nets']
-        if shared:
-            links.append({'to': chip['designator'], 'iface': interface_of(shared),
-                        'nets': len(shared)})
-
-    html = render(main, chips, links)
+        insts = interface_instances(shared)
+        links.append({'cid': cid, 'designator': chip['designator'],
+                      'func': chip.get('func', ''),
+                      'instances': insts, 'nets': len(shared),
+                      'sample': sorted(shared)[:6], 'total_nets': len(chip['nets'])})
+    links.sort(key=lambda l: -l['nets'])
+    html = render(main_chip, chips, links)
     Path(args.output).write_text(html, encoding='utf-8')
-    print(f'主芯片 {main["designator"]}，外围 {len(chips)-1} 芯片，'
-          f'{len(links)} 条接口链路 -> {args.output}')
+    print(f'主芯片 {main_chip["designator"]}（{len(main_chip["nets"])} 网络），'
+          f'外围 {len(chips)} 芯片，{len(links)} 条链路')
     for l in links:
-        print(f'  {l["to"]} ← {l["iface"]} ({l["nets"]} 网络)')
+        inst = ' · '.join(f'{k}×{v}' for k, v in sorted(l['instances'].items()))
+        print(f'  {l["designator"]} [{l["func"] or "—"}] ← {inst or "其他"} ({l["nets"]}网)')
     return 0
 
 
-def render(main, chips, links, width=1100):
-    import html as H
-    # 布局：主芯片居中，外围按角度排布
-    import math
-    others = [(cid, c) for cid, c in chips.items() if cid != main['designator']]
-    others.sort(key=lambda kv: -len(kv[1]['nets']))
-    cx, cy, R = 550, 330, 250
-    nodes = {}
-    for i, (cid, c) in enumerate(others):
+def render(main, chips, links, width=1150, height=680):
+    esc = lambda s: H.escape(str(s))
+    others = sorted(((c['designator'], c) for c in chips.values()),
+                    key=lambda kv: -len(kv[1]['nets']))
+    cx, cy, R = 575, 340, 255
+    pos = {}
+    for i, (desig, c) in enumerate(others):
         ang = 2 * math.pi * i / max(len(others), 1)
-        nodes[c['designator']] = (cx + R * math.cos(ang), cy + R * math.sin(ang))
-    pos_main = (cx, cy)
-
-    def esc(s): return H.escape(str(s))
-    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="640" '
-           f'font-family="system-ui">']
-    # 链路
+        pos[desig] = (cx + R * math.cos(ang), cy + R * math.sin(ang))
+    pm = (cx, cy)
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+           f'font-family="system-ui">',
+           f'<text x="20" y="26" font-size="16" font-weight="700" fill="#eaf3ff">'
+           f'{esc(main["designator"])} 主芯片 — 板级全景（驱动级粒度）</text>']
     for l in links:
-        if l['to'] not in nodes:
+        if l['designator'] not in pos:
             continue
-        x1, y1 = pos_main; x2, y2 = nodes[l['to']]
+        x1, y1 = pm; x2, y2 = pos[l['designator']]
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
         svg.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" '
-                   f'stroke="#3d5a80" stroke-width="1.5" opacity="0.7"/>')
-        svg.append(f'<text x="{mx}" y="{my-6}" text-anchor="middle" font-size="11" '
-                   f'fill="#7fb3ff">{esc(l["iface"])} · {l["nets"]}网</text>')
+                   f'stroke="#3d5a80" stroke-width="1.6" opacity="0.75"/>')
+        inst = ' · '.join(f'{k}×{v}' for k, v in sorted(l['instances'].items()))
+        label = inst if inst else '其他'
+        svg.append(f'<text x="{mx}" y="{my-8}" text-anchor="middle" font-size="11.5" '
+                   f'fill="#7fb3ff">{esc(label)}</text>')
     # 主芯片
-    svg.append(f'<rect x="{cx-95}" y="{cy-40}" width="190" height="80" rx="10" '
-               f'fill="#1d3a5f" stroke="#4a9eff" stroke-width="2"/>')
-    svg.append(f'<text x="{cx}" y="{cy-8}" text-anchor="middle" font-size="17" '
+    svg.append(f'<rect x="{cx-110}" y="{cy-42}" width="220" height="84" rx="12" '
+               f'fill="#1d3a5f" stroke="#4a9eff" stroke-width="2.5"/>')
+    svg.append(f'<text x="{cx}" y="{cy-12}" text-anchor="middle" font-size="20" '
                f'font-weight="700" fill="#eaf3ff">{esc(main["designator"])}</text>')
-    svg.append(f'<text x="{cx}" y="{cy+16}" text-anchor="middle" font-size="12" '
-               f'fill="#9fd0ff">主芯片 · {len(main["nets"])} 网络</text>')
-    # 外围芯片
-    for cid, c in chips.items():
-        if cid == main['designator'] or c['designator'] not in nodes:
+    svg.append(f'<text x="{cx}" y="{cy+10}" text-anchor="middle" font-size="12" '
+               f'fill="#9fd0ff">主芯片 · {len(main["nets"])} 组信号</text>')
+    for desig, c in others:
+        x, y = pos[desig]
+        svg.append(f'<rect x="{x-64}" y="{y-24}" width="128" height="48" rx="8" '
+                   f'fill="#23344d" stroke="#4a9eff" stroke-width="1.4"/>')
+        svg.append(f'<text x="{x}" y="{y-6}" text-anchor="middle" font-size="13" '
+                   f'font-weight="600" fill="#dbe4f5">{esc(desig)}</text>')
+        svg.append(f'<text x="{x}" y="{y+9}" text-anchor="middle" font-size="10.5" '
+                   f'fill="#8fa0c0">{esc(c.get("func") or "外设")}</text>')
+    svg.append('<text x="20" y="660" font-size="11" fill="#8fa0c0">'
+               '接口实例由共享网络名推导（I²C0/I²S2/SDMMC1…）· 悬停链路看信号样例'
+               '</text>')
+    # 悬停 tooltip
+    detail = '<g opacity="0">'
+    for l in links:
+        if l['designator'] not in pos:
             continue
-        x, y = nodes[c['designator']]
-        svg.append(f'<rect x="{x-52}" y="{y-19}" width="104" height="38" rx="7" '
-                   f'fill="#23344d" stroke="#4a9eff" stroke-width="1.2"/>')
-        svg.append(f'<text x="{x}" y="{y+2}" text-anchor="middle" font-size="12" '
-                   f'fill="#dbe4f5">{esc(c["designator"])}</text>')
-        svg.append(f'<text x="{x}" y="{y+15}" text-anchor="middle" font-size="10" '
-                   f'fill="#8fa0c0">{len(c["nets"])}网</text>')
-    svg.append('<text x="20" y="620" font-size="11" fill="#8fa0c0">'
-               '数据源：pcb/PCB.epcb2（PAD_NET 焊盘↔网络）· 电源/地网络不计为链路</text>')
+        x, y = pos[l['designator']]
+        sample = ', '.join(l['sample'])
+        detail += (f'<rect x="0" y="0" width="330" height="64" fill="#0d1220" '
+                   f'stroke="#4a9eff" rx="6"/>'
+                   f'<text x="14" y="22" font-size="12" fill="#9fd0ff">'
+                   f'{esc(l["designator"])} ← {l["nets"]} 组信号</text>'
+                   f'<text x="14" y="40" font-size="10.5" fill="#aab8d8">'
+                   f'{esc(sample[:48])}</text>'
+                   f'<rect data-chip="{esc(l["designator"])}" x="{x-70}" '
+                   f'y="{y-26}" width="140" height="52" fill="transparent"/>')
+    svg.append(detail + '</g>')
+    # JS 悬停
+    svg.append('<script>document.querySelectorAll("[data-chip]").forEach(el=>'
+               '{el.addEventListener("mouseenter",()=>{document.querySelector'
+               '("svg g:last-child").setAttribute("opacity","1")});'
+               'el.addEventListener("mouseleave",()=>{document.querySelector'
+               '("svg g:last-child").setAttribute("opacity","0")})});</script>')
     svg.append('</svg>')
     return ('<!DOCTYPE html><html><head><meta charset="utf-8">'
-            '<title>芯片全景图</title></head><body style="background:#0f1420">'
+            '<title>板级全景</title></head><body style="background:#0f1420">'
             + ''.join(svg) + '</body></html>')
 
 
