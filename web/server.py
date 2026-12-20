@@ -38,7 +38,8 @@ PROVIDER = os.environ.get('PI_PROVIDER', 'llm')
 
 JOBS = {}
 JOB_LOCK = threading.Lock()
-ARTIFACT_EXTS = ('.html', '.json', '.dtsi', '.c', '.h', '.txt', '.md', '.svg')
+ARTIFACT_EXTS = ('.html', '.json', '.dtsi', '.c', '.h', '.txt', '.md', '.svg',
+                 '.gn', '.hcs', '.dts', '.ld', '.mk')
 
 
 def load_llm():

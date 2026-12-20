@@ -91,6 +91,19 @@ python3 skills/drv-gen/scripts/gen_bsp.py pinmux.json -o bsp/
 
 预期：`bsp/dts_snippets.dtsi`（pinctrl 节点结构确定，引脚号 TODO 占位）+ `bsp/driver_skeletons.c`（16 个驱动骨架）。
 
+**案例 3 · 多系统自主适配（agent，实测）**：
+
+Web 选择目标系统为 OpenHarmony 后启动 agent，实测（deepseek-flash）自主生成
+26 个文件的完整 OH 板级目录树（样例存档 `samples/taishan-openharmony/`）：
+
+- `device/board/taishanpi/rk3566/drivers/` — 16 个 HDF 驱动，按真实器件命名
+  （hdf_i2c_tcs4525_pmic.c、hdf_mmc_emmc_sdinbdg4.c、hdf_sdio_ap6212_wifi.c…）
+- `kernel/dts/rk3566_taishanpi_pinctrl.dtsi` — pinctrl 片段（引脚号 TODO 诚实占位）
+- `hdf_config/khdf/config/*.hcs` — HCS 平台配置（基址/中断 TODO）
+- `bundle.json` / `BUILD.gn` — OH 构建配置
+
+即 Linux 深挖 + 其它系统 agent 自主适配的设计得到实测验证。
+
 **Web 演示**（clone 即用，零依赖）：
 
 ```bash

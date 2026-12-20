@@ -1,0 +1,228 @@
+// OpenHarmony 标准系统 RK3566 板级内核设备树片段（由 EDA-Flip drv-gen 生成）
+// 工程: 立创·泰山派RK3566开发板_copy
+// HDF 负责外设驱动框架；SoC 控制器与 pinctrl 仍由 Linux 内核设备树描述。
+// 所有引脚号均为 TODO，需对照 RK3566 参考手册 pinmux 表填写，本工具不编造。
+
+&i2c0 {
+    /* 接口: I2C I2C0 | 信号: SCL, SDA | 外设: TCS4525_WT */
+    pinctrl-names = "default";
+    pinctrl-0 = <&i2c0_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    i2c0_pins: i2c0-pins {
+        /* TODO: I2C I2C0 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2c0-pins;
+    };
+};
+
+&i2c1 {
+    /* 接口: I2C I2C1 | 信号: SCL, SDA | 外设: AFC01-S06FCC-00 */
+    pinctrl-names = "default";
+    pinctrl-0 = <&i2c1_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    i2c1_pins: i2c1-pins {
+        /* TODO: I2C I2C1 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2c1-pins;
+    };
+};
+
+&i2c2 {
+    /* 接口: I2C I2C2 | 信号: SCL, SDA | 外设: 0402WGF2201TCE */
+    pinctrl-names = "default";
+    pinctrl-0 = <&i2c2_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    i2c2_pins: i2c2-pins {
+        /* TODO: I2C I2C2 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2c2-pins;
+    };
+};
+
+&i2c3 {
+    /* 接口: I2C I2C3 | 信号: SCL, SDA | 外设: PZ254-2-20-S */
+    pinctrl-names = "default";
+    pinctrl-0 = <&i2c3_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    i2c3_pins: i2c3-pins {
+        /* TODO: I2C I2C3 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2c3-pins;
+    };
+};
+
+&i2s1 {
+    /* 接口: I2S I2S1 | 信号: LRCK_TX, MCLK, SCLK_TX, SDI, SDO | 外设: RK809-5 */
+    pinctrl-names = "default";
+    pinctrl-0 = <&i2s1_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    i2s1_pins: i2s1-pins {
+        /* TODO: I2S I2S1 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2s1-pins;
+    };
+};
+
+&i2s2 {
+    /* 接口: I2S I2S2 | 信号: LRCK_TX, SCLK_TX, SDI, SDO | 外设: AP6212 */
+    pinctrl-names = "default";
+    pinctrl-0 = <&i2s2_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    i2s2_pins: i2s2-pins {
+        /* TODO: I2S I2S2 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,i2s2-pins;
+    };
+};
+
+&csi2_dphy0 {
+    /* 接口: MIPI_CSI MIPI_CSI | 信号: DN, DP | 外设: FPC-05F-30PH20 */
+    pinctrl-names = "default";
+    pinctrl-0 = <&mipi_csi_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    mipi_csi_pins: mipi-csi-pins {
+        /* TODO: MIPI_CSI MIPI_CSI 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,mipi_csi-pins;
+    };
+};
+
+&pdm0 {
+    /* 接口: PDM PDM0 | 信号: CLK | 外设: RK809-5 */
+    pinctrl-names = "default";
+    pinctrl-0 = <&pdm0_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    pdm0_pins: pdm0-pins {
+        /* TODO: PDM PDM0 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,pdm0-pins;
+    };
+};
+
+&gmac0 {
+    /* 接口: RGMII RGMII | 信号: RXD, TXD | 外设: AFE03-S39FMA-1H */
+    pinctrl-names = "default";
+    pinctrl-0 = <&rgmii_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    rgmii_pins: rgmii-pins {
+        /* TODO: RGMII RGMII 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,rgmii-pins;
+    };
+};
+
+&sdmmc0 {
+    /* 接口: SDMMC SDMMC0 | 信号: CLK, CMD, D | 外设: 0402WGF220JTCE, KLXES15AAA1 */
+    pinctrl-names = "default";
+    pinctrl-0 = <&sdmmc0_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    sdmmc0_pins: sdmmc0-pins {
+        /* TODO: SDMMC SDMMC0 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,sdmmc0-pins;
+    };
+};
+
+&sdmmc1 {
+    /* 接口: SDMMC SDMMC1 | 信号: CLK, CMD, D | 外设: 0402WGF220JTCE, AP6212 */
+    pinctrl-names = "default";
+    pinctrl-0 = <&sdmmc1_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    sdmmc1_pins: sdmmc1-pins {
+        /* TODO: SDMMC SDMMC1 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,sdmmc1-pins;
+    };
+};
+
+&spi3 {
+    /* 接口: SPI SPI3 | 信号: MISO, MOSI | 外设: PZ254-2-20-S */
+    pinctrl-names = "default";
+    pinctrl-0 = <&spi3_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    spi3_pins: spi3-pins {
+        /* TODO: SPI SPI3 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,spi3-pins;
+    };
+};
+
+&uart0 {
+    /* 接口: UART UART0 | 信号: RX, TX | 外设: AFE03-S39FMA-1H */
+    pinctrl-names = "default";
+    pinctrl-0 = <&uart0_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    uart0_pins: uart0-pins {
+        /* TODO: UART UART0 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,uart0-pins;
+    };
+};
+
+&uart1 {
+    /* 接口: UART UART1 | 信号: RX, TX | 外设: AP6212 */
+    pinctrl-names = "default";
+    pinctrl-0 = <&uart1_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    uart1_pins: uart1-pins {
+        /* TODO: UART UART1 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,uart1-pins;
+    };
+};
+
+&uart3 {
+    /* 接口: UART UART3 | 信号: RX, TX | 外设: PZ254-2-20-S */
+    pinctrl-names = "default";
+    pinctrl-0 = <&uart3_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    uart3_pins: uart3-pins {
+        /* TODO: UART UART3 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,uart3-pins;
+    };
+};
+
+&sdhci {
+    /* 接口: eMMC eMMC | 信号: CMD, D | 外设: SDINBDG4-8G */
+    pinctrl-names = "default";
+    pinctrl-0 = <&emmc_pins>;
+    status = "okay";
+};
+
+&pinctrl {
+    emmc_pins: emmc-pins {
+        /* TODO: eMMC eMMC 引脚号待 RK3566 手册 pinmux 表确认 */
+        rockchip,emmc-pins;
+    };
+};
