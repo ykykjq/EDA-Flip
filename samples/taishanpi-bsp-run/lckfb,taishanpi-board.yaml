@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/misc/lckfb,taishanpi-board.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: LCKFB Taishan Pi RK3566 board information
+
+maintainers:
+  - BSP 适配助手 <bsp@lckfb.local>
+
+description:
+  The LCKFB Taishan Pi RK3566 development board straps a resistor divider on
+  SARADC channel 1 to encode the hardware revision.  This driver reads that
+  channel through the IIO consumer API, maps the measured voltage onto a
+  revision name and exposes the result to user space through sysfs
+  (hw_revision, hw_revision_index, board_id_mv, refresh).
+
+properties:
+  compatible:
+    const: lckfb,taishanpi-board
+
+  io-channels:
+    maxItems: 1
+
+  io-channel-names:
+    const: hwrev
+
+  lckfb,hwrev-thresholds-mv:
+    description:
+      Strictly increasing list of SARADC voltages (millivolts) separating the
+      hardware revisions.  A measured voltage that is greater than or equal to
+      N thresholds maps to revision index N.
+    $ref: /schemas/types.yaml#/definitions/uint32-array
+    minItems: 1
+    maxItems: 8
+
+  lckfb,hwrev-names:
+    description:
+      Names of the hardware revisions; the entry at index N is reported when
+      the measured voltage is greater than or equal to N thresholds.
+    $ref: /schemas/types.yaml#/definitions/string-array
+    minItems: 2
+    maxItems: 9
+
+required:
+  - compatible
+  - io-channels
+  - io-channel-names
+  - lckfb,hwrev-thresholds-mv
+  - lckfb,hwrev-names
+
+additionalProperties: false
+
+examples:
+  - |
+    board-info {
+        compatible = "lckfb,taishanpi-board";
+        io-channels = <&saradc 1>;
+        io-channel-names = "hwrev";
+        lckfb,hwrev-thresholds-mv = <250 750 1250>;
+        lckfb,hwrev-names = "V1.0", "V1.1", "V1.2", "V1.3";
+    };
+...

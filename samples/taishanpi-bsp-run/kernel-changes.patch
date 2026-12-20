@@ -1,0 +1,98 @@
+diff --git a/arch/arm64/boot/dts/rockchip/Makefile b/arch/arm64/boot/dts/rockchip/Makefile
+index 09423070c..8238c1eb3 100644
+--- a/arch/arm64/boot/dts/rockchip/Makefile
++++ b/arch/arm64/boot/dts/rockchip/Makefile
+@@ -106,6 +106,7 @@ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-soquartz-cm4.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-soquartz-model-a.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-box-demo.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-lckfb-tspi.dtb
++dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-taishanpi-bsp.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-lubancat-1.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3568-bpi-r2-pro.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3568-evb1-v10.dtb
+diff --git a/drivers/misc/Kconfig b/drivers/misc/Kconfig
+index 3fe7e2a9b..0f69cab9e 100644
+--- a/drivers/misc/Kconfig
++++ b/drivers/misc/Kconfig
+@@ -610,6 +610,22 @@ config MARVELL_CN10K_DPI
+ 	  To compile this driver as a module, choose M here: the module
+ 	  will be called mrvl_cn10k_dpi.
+ 
++config TAISHANPI_BOARD
++	tristate "LCKFB Taishan Pi RK3566 board support driver"
++	depends on ARCH_ROCKCHIP || COMPILE_TEST
++	depends on IIO
++	help
++	  Board-level driver for the LCKFB Taishan Pi RK3566 development
++	  board.  It reads the hardware revision strap from SARADC channel 1
++	  through the IIO consumer API, classifies it against the divider
++	  thresholds described in the device tree, and exposes the board
++	  identity (hardware revision and measured ADC voltage) to user
++	  space through sysfs so that revision dependent quirks can be
++	  applied.
++
++	  To compile this driver as a module, choose M here: the module
++	  will be called taishanpi-board.
++
+ source "drivers/misc/c2port/Kconfig"
+ source "drivers/misc/eeprom/Kconfig"
+ source "drivers/misc/cb710/Kconfig"
+diff --git a/drivers/misc/Makefile b/drivers/misc/Makefile
+index a9f94525e..8272edb90 100644
+--- a/drivers/misc/Makefile
++++ b/drivers/misc/Makefile
+@@ -71,4 +71,5 @@ obj-$(CONFIG_TPS6594_ESM)	+= tps6594-esm.o
+ obj-$(CONFIG_TPS6594_PFSM)	+= tps6594-pfsm.o
+ obj-$(CONFIG_NSM)		+= nsm.o
+ obj-$(CONFIG_MARVELL_CN10K_DPI)	+= mrvl_cn10k_dpi.o
++obj-$(CONFIG_TAISHANPI_BOARD)	+= taishanpi-board.o
+ obj-y				+= keba/
+diff --git a/arch/arm64/boot/dts/rockchip/Makefile b/arch/arm64/boot/dts/rockchip/Makefile
+index 09423070c..8238c1eb3 100644
+--- a/arch/arm64/boot/dts/rockchip/Makefile
++++ b/arch/arm64/boot/dts/rockchip/Makefile
+@@ -106,6 +106,7 @@ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-soquartz-cm4.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-soquartz-model-a.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-box-demo.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-lckfb-tspi.dtb
++dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-taishanpi-bsp.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3566-lubancat-1.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3568-bpi-r2-pro.dtb
+ dtb-$(CONFIG_ARCH_ROCKCHIP) += rk3568-evb1-v10.dtb
+diff --git a/drivers/misc/Kconfig b/drivers/misc/Kconfig
+index 3fe7e2a9b..0f69cab9e 100644
+--- a/drivers/misc/Kconfig
++++ b/drivers/misc/Kconfig
+@@ -610,6 +610,22 @@ config MARVELL_CN10K_DPI
+ 	  To compile this driver as a module, choose M here: the module
+ 	  will be called mrvl_cn10k_dpi.
+ 
++config TAISHANPI_BOARD
++	tristate "LCKFB Taishan Pi RK3566 board support driver"
++	depends on ARCH_ROCKCHIP || COMPILE_TEST
++	depends on IIO
++	help
++	  Board-level driver for the LCKFB Taishan Pi RK3566 development
++	  board.  It reads the hardware revision strap from SARADC channel 1
++	  through the IIO consumer API, classifies it against the divider
++	  thresholds described in the device tree, and exposes the board
++	  identity (hardware revision and measured ADC voltage) to user
++	  space through sysfs so that revision dependent quirks can be
++	  applied.
++
++	  To compile this driver as a module, choose M here: the module
++	  will be called taishanpi-board.
++
+ source "drivers/misc/c2port/Kconfig"
+ source "drivers/misc/eeprom/Kconfig"
+ source "drivers/misc/cb710/Kconfig"
+diff --git a/drivers/misc/Makefile b/drivers/misc/Makefile
+index a9f94525e..8272edb90 100644
+--- a/drivers/misc/Makefile
++++ b/drivers/misc/Makefile
+@@ -71,4 +71,5 @@ obj-$(CONFIG_TPS6594_ESM)	+= tps6594-esm.o
+ obj-$(CONFIG_TPS6594_PFSM)	+= tps6594-pfsm.o
+ obj-$(CONFIG_NSM)		+= nsm.o
+ obj-$(CONFIG_MARVELL_CN10K_DPI)	+= mrvl_cn10k_dpi.o
++obj-$(CONFIG_TAISHANPI_BOARD)	+= taishanpi-board.o
+ obj-y				+= keba/
