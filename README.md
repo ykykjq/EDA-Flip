@@ -116,6 +116,15 @@ python3 tests/multi_model_validation.py <path-to-*.eprj3-folder>
 实测记录：DeepSeek（deepseek-flash）通过，9.0s。
 演示视频分镜见 `docs/演示脚本.md`。
 
+**案例 5 · BSP 适配助手端到端（真驱动 + 固件编译，实测）**：
+
+Web 选择 Linux + 填内核源码树路径（主线 Linux v6.12），agent 自主完成：
+把真实驱动代码（drivers/misc/taishanpi-board.c）与板级设备树
+（arch/arm64/boot/dts/rockchip/rk3566-taishanpi-bsp.dts）写进源码树，
+用 aarch64 交叉工具链编译出 **Image（ARM64）/ dtb / 驱动模块 .ko**。
+证据归档 `samples/taishanpi-bsp-run/`（代码 + kernel-changes.patch +
+固件 manifest + sha256）。详见该目录 firmware-manifest.md。
+
 **Web 演示**（clone 即用，零依赖）：
 
 ```bash
