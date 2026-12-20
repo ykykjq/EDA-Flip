@@ -51,17 +51,29 @@ def load_llm():
     return {}
 
 
-def build_prompt(project: str, system: str | None) -> str:
+SYSTEM_PROMPT = ROOT / 'prompts' / 'bsp_engineer.md'
+PHASES = ('parse', 'pinmux', 'driver', 'build', 'done')
+DEFAULT_CROSS = ('/home/lqg/project/rk3588/prebuilts-gcc-linux-x86-aarch64-'
+                 'gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu/bin/'
+                 'aarch64-none-linux-gnu-')
+
+
+def build_task_card(project: str, system: str | None,
+                    source_tree: str | None) -> str:
+    """参数化任务卡（角色/流程/自愈协议见 prompts/bsp_engineer.md）。"""
     sys_name = system or 'Linux (RK3566)'
-    return (
-        f'你是 EDA-Flip 嵌入式驱动助手。按顺序使用 .agents/skills 下的 skill 完成任务，不要跳步：\n'
-        f'1) sch2netlist：解析工程 {project}（全部页），产出 netlist.json 与拓扑图 HTML；\n'
-        f'2) pinmux-gen：产出 pinmux.json（接口实例→外设器件清单）；\n'
-        f'3) drv-gen：目标系统 = {sys_name}。若是 Linux (RK3566) 调用 gen_bsp.py 生成 BSP；'
-        f'若是其它系统，按该平台框架生成等价的板级适配文件并说明依据；\n'
-        f'所有产物写入当前工作目录。每完成一步输出一行 STEP done: <skill>。'
-        f'最后输出完整产物清单（路径 + 一句话说明）。'
-    )
+    parts = [f'任务：适配工程 {project}', f'目标系统：{sys_name}']
+    if source_tree:
+        parts.append(f'内核源码树：{source_tree}（把真实驱动代码与板级 DTS '
+                     '写进该树并编译出固件产物）')
+        toolchain = os.environ.get('CROSS_COMPILE', DEFAULT_CROSS)
+        parts.append(f'可用交叉工具链前缀：{toolchain}')
+        parts.append('产物汇总：当前目录（编译产物复制到当前目录 firmware/ 下）')
+    else:
+        parts.append('未提供源码树：执行到 pinmux 为止，驱动骨架生成到当前目录')
+    parts.append('按系统提示词的工作流、阶段协议与自愈协议执行，'
+                 '结束按汇报格式输出。')
+    return '\n'.join(parts)
 
 
 def _fmt_tool_call(block) -> str:
@@ -78,6 +90,7 @@ def _fmt_tool_call(block) -> str:
 
 
 def _agent_job(job_id: str, project: str, system: str | None,
+               source_tree: str | None,
                workdir: Path, agentdir: Path, model: str):
     job = JOBS[job_id]
     log = Path(job['log_path'])
@@ -86,16 +99,19 @@ def _agent_job(job_id: str, project: str, system: str | None,
         with open(log, 'a', encoding='utf-8') as f:
             f.write(text)
 
-    w(f'[server] agent 启动：provider={PROVIDER} model={model} '
+    w(f'[server] BSP 适配助手启动：provider={PROVIDER} model={model} '
       f'目标系统={system or "Linux (RK3566)"}\n')
     w(f'[server] 工程目录：{project}\n')
-    prompt = build_prompt(project, system)
+    if source_tree:
+        w(f'[server] 内核源码树：{source_tree}\n')
+    task = build_task_card(project, system, source_tree)
     try:
         # pi json 模式：JSONL 事件流，工具调用/结果实时转可读行
         proc = subprocess.Popen(
             [PI, '-p', '--no-session', '--mode', 'json',
              '--agent-dir', str(agentdir),
-             '--provider', PROVIDER, '--model', model, prompt],
+             '--system-prompt', str(SYSTEM_PROMPT),
+             '--provider', PROVIDER, '--model', model, task],
             cwd=str(workdir), stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True)
         job['proc'] = proc
@@ -118,9 +134,21 @@ def _agent_job(job_id: str, project: str, system: str | None,
                         if bt == 'toolCall':
                             w(_fmt_tool_call(block) + '\n')
                         elif bt == 'text':
-                            txt = block.get('text', '').strip()
-                            if txt:
-                                w(txt + '\n')
+                            for tl in block.get('text', '').splitlines():
+                                tl = tl.strip()
+                                if not tl:
+                                    continue
+                                m = re.match(r'^\[PHASE\]\s*(\w+)$', tl)
+                                if m and m.group(1) in PHASES:
+                                    ph = m.group(1)
+                                    job['phase'] = ph
+                                    job['phases'].append(ph)
+                                    w(f'[server] 阶段 → {ph}\n')
+                                elif tl.startswith('[HEAL]'):
+                                    job['heals'] += 1
+                                    w(tl + '\n')
+                                else:
+                                    w(tl + '\n')
                 elif role == 'toolResult':
                     status = '✗' if msg.get('isError') else '✓'
                     first = ''
@@ -147,10 +175,16 @@ def _agent_job(job_id: str, project: str, system: str | None,
         w(f'[server] 完成 exit={job["exit"]}，产物 {len(arts)} 个\n')
 
 
-def start_agent(project: str, system: str | None) -> dict:
+def start_agent(project: str, system: str | None,
+                source_tree: str | None = None) -> dict:
     llm = load_llm()
     if not (llm.get('url') and llm.get('key') and llm.get('model')):
         raise RuntimeError('请先在网页上配置模型（url / key / model）')
+    if source_tree:
+        source_tree = str(Path(source_tree).resolve())
+        if not (Path(source_tree) / 'Makefile').is_file() or \
+                not (Path(source_tree) / 'arch').is_dir():
+            raise RuntimeError('源码树路径无效（需含 Makefile 与 arch/ 的内核树）')
     workdir = Path(tempfile.mkdtemp(prefix='eda-flip-'))
     link = workdir / '.agents' / 'skills'
     link.parent.mkdir(parents=True, exist_ok=True)
@@ -167,9 +201,11 @@ def start_agent(project: str, system: str | None) -> dict:
     log_path = workdir / 'agent.log'
     JOBS[job_id] = {'id': job_id, 'workdir': str(workdir),
                     'log_path': str(log_path), 'proc': None,
-                    'done': False, 'exit': None, 'artifacts': []}
+                    'done': False, 'exit': None, 'artifacts': [],
+                    'phase': None, 'phases': [], 'heals': 0}
     t = threading.Thread(target=_agent_job, kwargs={
         'job_id': job_id, 'project': project, 'system': system,
+        'source_tree': source_tree,
         'workdir': workdir, 'agentdir': agentdir, 'model': llm['model']},
         daemon=True)
     t.start()
@@ -266,7 +302,10 @@ class Handler(BaseHTTPRequestHandler):
                 data = lp.read_text(encoding='utf-8') if lp.exists() else ''
                 self._json(200, {'chunk': data[offset:], 'offset': len(data),
                                  'done': job['done'], 'exit': job['exit'],
-                                 'artifacts': job['artifacts']})
+                                 'artifacts': job['artifacts'],
+                                 'phase': job.get('phase'),
+                                 'phases': job.get('phases', []),
+                                 'heals': job.get('heals', 0)})
             elif u.path == '/api/agent/artifact':
                 job_id = q.get('job', [''])[0]
                 name = q.get('name', [''])[0]
@@ -311,7 +350,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not project or not Path(project).is_dir():
                     raise RuntimeError('工程路径无效（必须是 .eprj3 目录）')
                 self._json(202, {'ok': True, **start_agent(
-                    project, req.get('system') or None)})
+                    project, req.get('system') or None,
+                    req.get('source_tree') or None)})
             elif u.path in ('/api/panorama', '/api/pinmux', '/api/parse'):
                 req = json.loads(body or b'{}')
                 project = req.get('project', '')
