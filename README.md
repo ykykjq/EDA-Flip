@@ -104,6 +104,18 @@ Web 选择目标系统为 OpenHarmony 后启动 agent，实测（deepseek-flash�
 
 即 Linux 深挖 + 其它系统 agent 自主适配的设计得到实测验证。
 
+**案例 4 · 多模型验证（自动报告）**：
+
+```bash
+cp tests/models.example.json tests/models.json   # 填入各厂商 url/key/model
+python3 tests/multi_model_validation.py <path-to-*.eprj3-folder>
+```
+
+预期：`tests/multi-model-report.md` 自动生成（同一作品版本 + 同一测试样例
+逐厂商实测，判定通过标准：exit 0 且产物含 netlist.json 与 pinmux.json）。
+实测记录：DeepSeek（deepseek-flash）通过，9.0s。
+演示视频分镜见 `docs/演示脚本.md`。
+
 **Web 演示**（clone 即用，零依赖）：
 
 ```bash
