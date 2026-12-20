@@ -1,22 +1,25 @@
 [
  {
-  "name": "DeepSeek",
-  "url": "https://api.deepseek.com",
+  "name": "七牛云 qnaigc",
+  "url": "https://api.qnaigc.com/v1",
   "model": "deepseek-flash",
-  "exit_code": 0,
-  "error": "",
-  "duration_s": 9.0,
-  "passed": true,
-  "artifacts": [
-   "netlist.json",
-   "pinmux.json",
-   "立创·泰山派RK3566开发板_copy_topology.html"
-  ],
+  "exit_code": -1,
+  "error": "超时（>240s，部分输出 0 字节）",
+  "duration_s": 480.2,
+  "passed": false,
+  "artifacts": [],
   "attempts": [
    {
     "attempt": 1,
-    "exit": 0,
-    "duration_s": 9.0
+    "exit": -1,
+    "duration_s": 240.1,
+    "timeout": true
+   },
+   {
+    "attempt": 2,
+    "exit": -1,
+    "duration_s": 240.1,
+    "timeout": true
    }
   ],
   "run_command": "pi -p --no-session --agent-dir <cfg> --provider llm --model deepseek-flash \"<标准测试样例提示词>\""
