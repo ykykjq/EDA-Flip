@@ -1,25 +1,41 @@
 ---
 name: flash-via-relay
-description: Flash generated firmware to a board via a relay control tool, with graceful degradation when the tool is absent. Use when firmware is built and the user wants it flashed to real hardware.
+description: Flash generated firmware to a board via a relay control tool, with graceful degradation to a manual flashing guide when the tool is absent. Use when firmware/BSP artifacts are built and the user wants them flashed to real hardware.
 ---
 
 # flash-via-relay — 刷机闭环（含降级）
 
-## 探测（第一步）
+## 第一步：探测（必做）
 
-探测 relay 刷机工具是否存在：
-- 串口设备 VID 0x1209 / PID 0x5821（CDC 虚拟串口）；
-- 探测脚本 `scripts/detect_relay.py`（pyserial 依赖）。
+```bash
+python3 <skill-dir>/scripts/detect_relay.py
+```
 
-## 分支
+探测 CH582M RelayPuppet（USB CDC 串口，VID `1209`/PID `5821`）。
+输出 JSON `{found, port, ...}`；探测本身不失败（降级设计）。
 
-- **存在 relay**：`relayctl.py on/off/pulse` 控制电源/复位继电器，
-  自主完成"进刷机模式 → 烧录 → 验证"闭环（脚本在
-  `scripts/flash_flow.sh`，板型与命令表由用户配置）；
-- **不存在**：不报错，生成《刷机说明》（进入刷机模式的步骤 +
-  下载烧录工具链接），提示用户手动刷机。
+## 第二步：刷机流程
+
+```bash
+# relay 在线：自主刷机（state 确认 → pulse 进下载模式 → 执行命令 → 验证）
+python3 <skill-dir>/scripts/flash_flow.py <产物目录> \
+    --flash-cmd "rkdeveloptool wl 0 image.img"
+
+# relay 离线：自动降级，在产物目录生成《刷机说明.md》，exit 0
+python3 <skill-dir>/scripts/flash_flow.py <产物目录>
+```
+
+行为：
+- **relay 在线**：先 `state()` 读当前继电器状态（禁止静默操作硬件），
+  `pulse` 断电脉冲让板子重新上电进入下载模式，执行 `--flash-cmd`
+  （板型相关，由用户/上层给出），返回命令退出码；
+- **relay 离线**：不报错，生成《刷机说明.md》（进入 MaskROM/Loader 步骤 +
+  rkdeveloptool 烧录命令 + 本次产物清单），提示用户手动刷机；
+- 未提供 `--flash-cmd` 时只做电源控制演示（不误刷）。
 
 ## 约束
 
-- 刷机属于演示场景，不进 CI（硬件依赖，评审复现难）；
-- relay 操作前先 `state` 确认当前状态，禁止静默操作硬件。
+- 刷机属于演示场景，**不进 CI**（硬件依赖，评审复现难）；
+- relay 打开失败（权限/dialout）同样走降级路径，不中断工作流；
+- 探测零依赖（Linux sysfs 扫描 VID/PID，pyserial 可选）；
+  自主刷机需 pyserial（协议：ASCII 行命令 REL/PULSE/REL?）。
