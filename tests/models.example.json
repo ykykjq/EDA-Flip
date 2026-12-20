@@ -1,0 +1,8 @@
+[
+  {
+    "name": "DeepSeek",
+    "url": "https://api.deepseek.com",
+    "key": "sk-xxxxxxxx",
+    "model": "deepseek-flash"
+  }
+]

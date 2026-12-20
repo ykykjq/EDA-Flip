@@ -1,0 +1,24 @@
+[
+ {
+  "name": "DeepSeek",
+  "url": "https://api.deepseek.com",
+  "model": "deepseek-flash",
+  "exit_code": 0,
+  "error": "",
+  "duration_s": 9.0,
+  "passed": true,
+  "artifacts": [
+   "netlist.json",
+   "pinmux.json",
+   "立创·泰山派RK3566开发板_copy_topology.html"
+  ],
+  "attempts": [
+   {
+    "attempt": 1,
+    "exit": 0,
+    "duration_s": 9.0
+   }
+  ],
+  "run_command": "pi -p --no-session --agent-dir <cfg> --provider llm --model deepseek-flash \"<标准测试样例提示词>\""
+ }
+]
