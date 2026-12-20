@@ -2,164 +2,313 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>EDA-Flip — 原理图 → 板级全景</title>
+<title>EDA-Flip — 嵌入式驱动助手</title>
 <style>
-  :root { --bg:#0f1420; --panel:#1a2233; --line:#2a3752; --txt:#dbe4f5; --dim:#8fa0c0; --acc:#4a9eff; }
+  :root { --bg:#0f1420; --panel:#1a2233; --line:#2a3752; --txt:#dbe4f5; --dim:#8fa0c0; --acc:#4a9eff; --ok:#3fd68f; --warn:#ffce7a; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
          background:var(--bg); color:var(--txt); }
-  .wrap { max-width:1180px; margin:0 auto; padding:24px 20px 60px; }
-  h1 { font-size:20px; margin:0 0 4px; }
+  .wrap { max-width:1080px; margin:0 auto; padding:24px 20px 60px; }
+  h1 { font-size:21px; margin:0 0 4px; }
   h1 small { color:var(--dim); font-weight:400; font-size:13px; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:10px;
           padding:16px 18px; margin:16px 0; }
+  .card > h2 { font-size:14px; margin:0 0 6px; color:var(--dim); font-weight:600;
+    letter-spacing:.5px; }
   label { display:block; font-size:12px; color:var(--dim); margin:10px 0 4px; }
-  input[type=text], select { width:100%; background:#0d1220; color:var(--txt);
-    border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-size:13px; }
+  input[type=text], input[type=password], select { width:100%; background:#0d1220;
+    color:var(--txt); border:1px solid var(--line); border-radius:6px;
+    padding:8px 10px; font-size:13px; }
   .row { display:flex; gap:10px; flex-wrap:wrap; }
-  .row > div { flex:1; min-width:220px; }
+  .row > div { flex:1; min-width:200px; }
   button { background:var(--acc); color:#fff; border:0; border-radius:6px;
     padding:9px 18px; font-size:13px; cursor:pointer; margin-top:12px; }
   button.ghost { background:transparent; border:1px solid var(--acc); color:var(--acc); }
+  button.small { padding:5px 12px; font-size:12px; margin-top:0; }
   button:disabled { opacity:.45; cursor:not-allowed; }
-  .stats { display:flex; gap:18px; margin-top:12px; color:var(--dim); font-size:13px; flex-wrap:wrap; }
-  .stats b { color:var(--txt); font-size:16px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:10px; font-size:11px;
+    background:#23344d; color:#9fd0ff; margin-left:8px; vertical-align:middle; }
+  .badge.ok { background:#173b2c; color:var(--ok); }
+  .badge.warn { background:#4d3a1e; color:var(--warn); }
   #log { background:#0d1220; border:1px solid var(--line); border-radius:8px;
-    padding:12px; height:220px; overflow:auto; font:12px/1.6 ui-monospace,monospace;
-    white-space:pre-wrap; color:var(--dim); }
-  #topo { background:#0d1220; border:1px solid var(--line); border-radius:8px; padding:10px;
-    text-align:center; }
-  #topo svg { max-width:100%; height:auto; }
+    padding:12px; height:300px; overflow:auto; font:12px/1.65 ui-monospace,monospace;
+    white-space:pre-wrap; word-break:break-all; color:#aab8d8; }
+  #log .srv { color:#7fb3ff; }
+  #status { font-size:12px; color:var(--dim); margin:8px 0 0; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:var(--dim); margin-right:6px; vertical-align:middle; }
+  .dot.run { background:var(--ok); animation:blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.3; } }
+  #preview { background:#0d1220; border:1px solid var(--line); border-radius:8px;
+    padding:10px; min-height:120px; text-align:center; }
+  #preview iframe { width:100%; height:560px; border:0; background:#0d1220; }
+  #preview pre { text-align:left; white-space:pre-wrap; font:12px/1.6 ui-monospace,monospace;
+    color:#aab8d8; max-height:560px; overflow:auto; margin:0; }
+  .arts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .arts button { margin:0; }
+  .arts .cur { background:#2c4a7c; }
   .hint { color:var(--dim); font-size:12px; margin-top:8px; }
   table.pinmux { width:100%; border-collapse:collapse; font-size:12.5px; }
   table.pinmux th { text-align:left; color:var(--dim); font-weight:600;
     padding:6px 8px; border-bottom:1px solid var(--line); }
-  table.pinmux td { padding:6px 8px; border-bottom:1px solid #1c2942; color:var(--txt); }
+  table.pinmux td { padding:6px 8px; border-bottom:1px solid #1c2942; }
   table.pinmux td.bus { color:#9fd0ff; font-weight:600; }
-  table.pinmux td.sig { color:#aab8d8; }
+  .err { color:var(--warn); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>EDA-Flip <small>原理图 → 板级全景（RK3566 居中 + 接口实例标注）</small></h1>
+  <h1>EDA-Flip <small>原理图 → 板级分析 → 驱动骨架 · Agent 工作台</small></h1>
 
   <div class="card">
+    <h2>① 模型配置 <span class="badge" id="llmBadge">未配置</span></h2>
     <div class="row">
       <div>
-        <label>.eprj3 工程目录（绝对路径）</label>
-        <input type="text" id="project" placeholder="/home/lqg/Documents/LCEDA-Pro/projects/立创·泰山派RK3566开发板_copy">
+        <label>API 地址（OpenAI 兼容 baseUrl）</label>
+        <input type="text" id="llmUrl" placeholder="https://api.deepseek.com">
       </div>
       <div>
-        <label>目标系统（agent 生成固件用）</label>
+        <label>API Key</label>
+        <input type="password" id="llmKey" placeholder="sk-…（当前：占位，填写即覆盖）">
+      </div>
+      <div>
+        <label>模型名</label>
+        <input type="text" id="llmModel" placeholder="deepseek-flash">
+      </div>
+    </div>
+    <button class="small" id="btnLlm">保存模型配置</button>
+    <span class="hint" id="llmHint"></span>
+  </div>
+
+  <div class="card">
+    <h2>② 工程来源</h2>
+    <div class="row">
+      <div>
+        <label>.eprj3 工程目录（本机路径）</label>
+        <input type="text" id="project" placeholder="/home/lqg/Documents/LCEDA-Pro/projects/立创·泰山派RK3566开发板_copy">
+      </div>
+    </div>
+    <label>或上传工程 zip（.eprj3 文件夹压缩包）</label>
+    <div class="row">
+      <div>
+        <input type="file" id="zip" accept=".zip" style="color:var(--dim);font-size:12px;">
+      </div>
+    </div>
+    <div class="hint" id="upHint"></div>
+  </div>
+
+  <div class="card">
+    <h2>③ 执行</h2>
+    <div class="row">
+      <div>
+        <label>目标系统</label>
         <select id="system">
-          <option value="">不指定</option>
           <option>Linux (RK3566)</option>
+          <option>OpenHarmony</option>
           <option>HarmonyOS Connect (MCU)</option>
           <option>FreeRTOS</option>
           <option>LiteOS</option>
         </select>
       </div>
     </div>
-    <button id="btnPanorama">① 板级全景图</button>
-    <button id="btnPinmux" class="ghost">② 引脚复用配置（接口实例）</button>
-    <button id="btnAgent" class="ghost">③ Agent + skill（pi）</button>
-    <div class="stats" id="stats"></div>
-    <div class="hint">① 纯确定性解析（clone 即用、零依赖）；② 走 pi agent 自主执行 sch2netlist skill。</div>
+    <button id="btnAgent">🚀 开始 Agent 全链路（解析 → 引脚 → 驱动）</button>
+    <button class="ghost" id="btnPanorama">快速全景图（无模型）</button>
+    <button class="ghost" id="btnPinmux">快速引脚复用（无模型）</button>
   </div>
 
   <div class="card">
-    <label>板级全景</label>
-    <div id="topo"><span class="hint">点上方按钮生成</span></div>
+    <h2>④ 实时执行日志</h2>
+    <div id="status"><span class="dot" id="dot"></span><span id="statusText">空闲</span></div>
+    <div id="log">（尚未执行）</div>
   </div>
 
   <div class="card">
-    <label>引脚复用配置（接口实例 → 信号 → 外设器件）</label>
-    <div id="pinmux"><span class="hint">点上方按钮②生成</span></div>
-  </div>
-
-  <div class="card">
-    <label>Agent 执行日志</label>
-    <div id="log">（未运行）</div>
+    <h2>⑤ 产物</h2>
+    <div class="arts" id="arts"><span class="hint">执行完成后在此列出</span></div>
+    <div id="preview" style="margin-top:10px;"><span class="hint">选择产物预览</span></div>
   </div>
 </div>
 <script>
 const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const project = () => $('project').value.trim();
+let curJob = null, logOffset = 0, pollTimer = null;
 
-function showSVG(html) { $('topo').innerHTML = html; }
+function setStatus(text, running) {
+  $('statusText').textContent = text;
+  $('dot').className = 'dot' + (running ? ' run' : '');
+}
+function appendLog(chunk) {
+  const el = $('log');
+  const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+  chunk.split('\n').forEach(line => {
+    if (line.startsWith('[server]')) {
+      const d = document.createElement('div');
+      d.className = 'srv'; d.textContent = line;
+      el.appendChild(d);
+    } else {
+      el.appendChild(document.createTextNode(line + '\n'));
+    }
+  });
+  if (nearBottom) el.scrollTop = el.scrollHeight;
+}
 
-async function runPanorama() {
+// ① 模型配置
+async function loadLlm() {
+  try {
+    const j = await (await fetch('/api/llm-config')).json();
+    $('llmUrl').value = j.url || ''; $('llmModel').value = j.model || '';
+    $('llmHint').textContent = j.configured ? `当前：${j.url} · ${j.model} · key ${j.key_masked}` : '尚未配置';
+    $('llmBadge').textContent = j.configured ? '已配置' : '未配置';
+    $('llmBadge').className = 'badge ' + (j.configured ? 'ok' : 'warn');
+    if (j.url && !j.key) $('llmKey').placeholder = 'sk-…';
+  } catch (e) {}
+}
+$('btnLlm').onclick = async () => {
+  $('btnLlm').disabled = true;
+  try {
+    const r = await fetch('/api/llm-config', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({url:$('llmUrl').value, key:$('llmKey').value,
+                            model:$('llmModel').value})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    $('llmHint').textContent = '已保存 ✓';
+    $('llmBadge').textContent = '已配置'; $('llmBadge').className = 'badge ok';
+    $('llmKey').value = ''; $('llmKey').placeholder = 'sk-…（已保存，填写即覆盖）';
+    loadLlm();
+  } catch (e) { $('llmHint').textContent = '失败：' + e.message; }
+  $('btnLlm').disabled = false;
+};
+
+// ② zip 上传
+$('zip').onchange = async () => {
+  const f = $('zip').files[0];
+  if (!f) return;
+  $('upHint').textContent = `上传中（${(f.size/1048576).toFixed(1)} MB）…`;
+  try {
+    const r = await fetch('/api/upload', {method:'POST',
+      headers:{'Content-Type':'application/zip'},
+      body: f});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    $('project').value = j.project;
+    $('upHint').textContent = `已上传并解析工程路径 ✓  ${j.project}`;
+  } catch (e) { $('upHint').textContent = '上传失败：' + e.message; }
+};
+
+// ③ agent 全链路
+$('btnAgent').onclick = async () => {
+  if (!project()) return alert('请填工程目录或上传 zip');
+  $('btnAgent').disabled = true; $('btnPanorama').disabled = true; $('btnPinmux').disabled = true;
+  $('log').textContent = ''; logOffset = 0; curJob = null;
+  setStatus('启动 agent…', true);
+  try {
+    const r = await fetch('/api/agent', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({project: project(), system: $('system').value})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    curJob = j.job;
+    setStatus('agent 运行中（job ' + curJob + '）', true);
+    pollTimer = setInterval(poll, 1200);
+    poll();
+  } catch (e) {
+    appendLog('[server] 失败：' + e.message + '\n');
+    setStatus('失败', false);
+    $('btnAgent').disabled = false; $('btnPanorama').disabled = false; $('btnPinmux').disabled = false;
+  }
+};
+
+async function poll() {
+  if (!curJob) return;
+  try {
+    const r = await fetch(`/api/agent/log?job=${curJob}&offset=${logOffset}`);
+    const j = await r.json();
+    if (j.chunk) { appendLog(j.chunk); logOffset = j.offset; }
+    if (j.done) {
+      clearInterval(pollTimer); pollTimer = null;
+      setStatus(`完成（exit=${j.exit}，${j.artifacts.length} 个产物）`, false);
+      renderArts(j.artifacts);
+      $('btnAgent').disabled = false; $('btnPanorama').disabled = false; $('btnPinmux').disabled = false;
+    } else {
+      const secs = Math.round((Date.now() - t0) / 1000);
+      setStatus(`agent 运行中（job ${curJob} · ${secs}s）`, true);
+    }
+  } catch (e) { /* 网络抖动，下轮重试 */ }
+}
+let t0 = Date.now();
+const _origStart = $('btnAgent').onclick;
+$('btnAgent').addEventListener('click', () => { t0 = Date.now(); });
+
+// ⑤ 产物渲染
+function renderArts(arts) {
+  const box = $('arts');
+  if (!arts.length) { box.innerHTML = '<span class="hint">无产物（检查日志）</span>'; return; }
+  box.innerHTML = '';
+  arts.forEach(name => {
+    const b = document.createElement('button');
+    b.className = 'small ghost'; b.textContent = name;
+    b.onclick = () => showArt(name, b);
+    box.appendChild(b);
+  });
+  // 自动预览第一个 html
+  const firstHtml = arts.find(a => a.endsWith('.html'));
+  if (firstHtml) showArt(firstHtml, box.querySelector('button'));
+}
+function showArt(name, btn) {
+  document.querySelectorAll('.arts button').forEach(b => b.classList.remove('cur'));
+  if (btn) btn.classList.add('cur');
+  const url = `/api/agent/artifact?job=${curJob}&name=${encodeURIComponent(name)}`;
+  const pv = $('preview');
+  if (name.endsWith('.html') || name.endsWith('.svg')) {
+    pv.innerHTML = `<iframe src="${url}"></iframe>`;
+  } else {
+    pv.innerHTML = '<pre>加载中…</pre>';
+    fetch(url).then(r => r.text()).then(t => {
+      pv.innerHTML = `<pre>${esc(t.length > 30000 ? t.slice(0, 30000) + '\n…(截断)' : t)}</pre>`;
+    });
+  }
+}
+
+// 快速确定性视图
+$('btnPanorama').onclick = async () => {
   if (!project()) return alert('请填工程目录');
   $('btnPanorama').disabled = true;
-  $('btnAgent').disabled = true;
-  $('topo').innerHTML = '<span class="hint">解析中…</span>';
+  $('preview').innerHTML = '<span class="hint">生成中…</span>';
   try {
     const r = await fetch('/api/panorama', {method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({project: project()})});
     const j = await r.json();
-    if (!j.ok) throw new Error(j.error || '失败');
-    showSVG(j.html);
-    $('stats').innerHTML = `<span>${j.summary}</span>`;
-    $('log').textContent = '已完成（确定性解析器，无需模型）。全景见上图。';
-  } catch (e) {
-    $('topo').innerHTML = '<span class="hint">失败: ' + e.message + '</span>';
-    $('log').textContent = '失败: ' + e.message;
-  }
+    if (!j.ok) throw new Error(j.error);
+    $('preview').innerHTML = j.html;
+    $('arts').innerHTML = '<span class="hint">（快速视图，非 agent 产物）</span>';
+  } catch (e) { $('preview').innerHTML = '<span class="hint err">失败：' + esc(e.message) + '</span>'; }
   $('btnPanorama').disabled = false;
-  $('btnAgent').disabled = false;
-}
-
-async function runAgent() {
+};
+$('btnPinmux').onclick = async () => {
   if (!project()) return alert('请填工程目录');
-  $('btnPanorama').disabled = true;
-  $('btnAgent').disabled = true;
-  $('log').textContent = 'agent 启动中（pi + sch2netlist skill）…';
-  try {
-    const r = await fetch('/api/agent', {method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({project: project(), system: $('system').value || null})});
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || '失败');
-    $('log').textContent = j.logs || '（无输出）';
-    if (j.topology) {
-      $('log').textContent += `\n\n拓扑图产物: ${j.topology}`;
-    }
-  } catch (e) {
-    $('log').textContent = '失败: ' + e.message;
-  }
-  $('btnPanorama').disabled = false;
-  $('btnAgent').disabled = false;
-}
-
-async function runPinmux() {
-  if (!project()) return alert('请填工程目录');
-  $('btnPanorama').disabled = true; $('btnPinmux').disabled = true; $('btnAgent').disabled = true;
-  $('pinmux').innerHTML = '<span class="hint">生成中…</span>';
+  $('btnPinmux').disabled = true;
+  $('preview').innerHTML = '<span class="hint">生成中…</span>';
   try {
     const r = await fetch('/api/pinmux', {method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({project: project()})});
     const j = await r.json();
-    if (!j.ok) throw new Error(j.error || '失败');
+    if (!j.ok) throw new Error(j.error);
     const rows = j.pinmux.interfaces.map(i =>
-      `<tr><td class="bus">${i.bus} ${i.instance}</td>` +
-      `<td class="sig">${(i.signals||[]).join(' / ')}</td>` +
-      `<td>${(i.external||[]).join(', ')}</td></tr>`).join('');
-    $('pinmux').innerHTML =
+      `<tr><td class="bus">${esc(i.bus)} ${esc(i.instance)}</td>` +
+      `<td>${(i.signals||[]).map(esc).join(' / ')}</td>` +
+      `<td>${(i.external||[]).map(esc).join(', ')}</td></tr>`).join('');
+    $('preview').innerHTML =
       `<table class="pinmux"><tr><th>接口实例</th><th>信号</th><th>外设器件</th></tr>${rows}</table>`;
-    $('stats').innerHTML = `<span>${j.summary}</span>`;
-    $('log').textContent = '引脚复用配置已生成（见上表）。';
-  } catch (e) {
-    $('pinmux').innerHTML = '<span class="hint">失败: ' + e.message + '</span>';
-    $('log').textContent = '失败: ' + e.message;
-  }
-  $('btnPanorama').disabled = false; $('btnPinmux').disabled = false; $('btnAgent').disabled = false;
-}
+    $('arts').innerHTML = '<span class="hint">（快速视图，非 agent 产物）</span>';
+  } catch (e) { $('preview').innerHTML = '<span class="hint err">失败：' + esc(e.message) + '</span>'; }
+  $('btnPinmux').disabled = false;
+};
 
-$('btnPanorama').onclick = runPanorama;
-$('btnPinmux').onclick = runPinmux;
-$('btnAgent').onclick = runAgent;
+loadLlm();
 </script>
 </body>
 </html>
